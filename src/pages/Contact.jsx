@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
+import { Reveal } from '../components/common/Reveal';
 import { ContactForm } from '../components/forms/ContactForm';
 import { MEDIA_ASSETS } from '../config/media';
 import { COMPANY_INFO } from '../data/company';
@@ -65,7 +66,8 @@ export function Contact() {
       {/* Three Immediate Access Contact Cards (#FFFFFF Pure White) */}
       <section className="bg-surface py-12 sm:py-16 border-b border-border">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6">
+          <Reveal>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-5 sm:gap-6 reveal-stagger">
             {/* Call Us */}
             <article className="rounded-3xl border border-border bg-ivory p-6 sm:p-7 shadow-card hover:bg-surface hover:shadow-card-hover transition-all flex flex-col justify-between">
               <div>
@@ -165,14 +167,16 @@ export function Contact() {
                 </Button>
               </div>
             </article>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {/* Contact Form & Confirmed Company Summary (#F1F5F9 Mist White) */}
       <section id="contact-form" className="py-12 sm:py-16 lg:py-20 bg-soft scroll-mt-24">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             <div className="lg:col-span-5 space-y-6">
               <div>
                 <div className="flex items-center gap-2.5">
@@ -247,7 +251,8 @@ export function Contact() {
             <div className="lg:col-span-7">
               <ContactForm />
             </div>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </section>
     </>

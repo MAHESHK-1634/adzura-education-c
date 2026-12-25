@@ -16,6 +16,7 @@ import { CTASection } from '../components/common/CTASection';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
 import { EmptyState } from '../components/common/EmptyState';
 import { LoadingState } from '../components/common/LoadingState';
+import { Reveal } from '../components/common/Reveal';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { CollegeCard } from '../components/colleges/CollegeCard';
 import { CollegeModal } from '../components/colleges/CollegeModal';
@@ -445,17 +446,19 @@ export function Colleges() {
       {/* Academic Streams Overview (#FFFFFF Pure White) */}
       <section className="py-14 sm:py-20 bg-surface">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <SectionHeading
-            eyebrow="Academic Streams"
-            title="Compare Higher Education Streams"
-            description="Review key undergraduate and diploma streams before narrowing down your college shortlist."
-          />
+          <Reveal>
+            <SectionHeading
+              eyebrow="Academic Streams"
+              title="Compare Higher Education Streams"
+              description="Review key undergraduate and diploma streams before narrowing down your college shortlist."
+            />
 
-          <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {COURSES.map((course) => (
-              <CourseCard key={course.id} course={course} />
-            ))}
-          </div>
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
+              {COURSES.map((course) => (
+                <CourseCard key={course.id} course={course} />
+              ))}
+            </div>
+          </Reveal>
         </div>
       </section>
 

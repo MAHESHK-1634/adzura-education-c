@@ -80,7 +80,7 @@ export function HeroSection() {
         <img
           src={adzuraLogo}
           alt={`${COMPANY_INFO.name} Official Crest`}
-          className="h-24 sm:h-32 w-auto object-contain"
+          className="h-24 sm:h-32 w-auto object-contain animate-float-subtle"
         />
         <span className="mt-2 inline-flex items-center rounded-full bg-[#E8F4F3] px-3 py-1 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#087F8C]">
           Higher Education Consultancy

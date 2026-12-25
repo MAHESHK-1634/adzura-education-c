@@ -34,7 +34,7 @@ export function CollegeModal({ college, onClose }) {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-surface shadow-2xl">
+      <div className="animate-modal-pop relative z-10 w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-3xl border border-border bg-surface shadow-2xl">
         <div className="relative min-h-[210px] sm:min-h-[250px] overflow-hidden bg-navy/10 flex flex-col justify-between p-4 sm:p-6">
           <img
             src={imageUrl}

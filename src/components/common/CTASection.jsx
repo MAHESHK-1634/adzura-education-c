@@ -1,5 +1,6 @@
 import { ArrowRight, Mail, Phone, UserCheck } from 'lucide-react';
 import { Button } from './Button';
+import { Reveal } from './Reveal';
 import { COMPANY_INFO } from '../../data/company';
 
 export function CTASection({
@@ -14,7 +15,8 @@ export function CTASection({
 }) {
   return (
     <section className={`py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 ${bgClass} border-t border-border`}>
-      <div className="mx-auto max-w-[1200px] relative overflow-hidden rounded-3xl bg-navy px-5 py-8 sm:px-12 sm:py-14 lg:px-14 lg:py-16 shadow-card-hover">
+      <Reveal>
+        <div className="mx-auto max-w-[1200px] relative overflow-hidden rounded-3xl bg-navy px-5 py-8 sm:px-12 sm:py-14 lg:px-14 lg:py-16 shadow-card-hover">
         {/* Subtle accent glow */}
         <div
           className="pointer-events-none absolute top-0 right-0 h-64 w-64 rounded-full bg-teal/20 blur-3xl"
@@ -87,7 +89,8 @@ export function CTASection({
             <span className="min-w-0">{COMPANY_INFO.contacts.email}</span>
           </a>
         </div>
-      </div>
+        </div>
+      </Reveal>
     </section>
   );
 }

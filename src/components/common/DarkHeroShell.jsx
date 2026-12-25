@@ -69,7 +69,7 @@ export function DarkHeroShell({
             <div className="lg:col-span-7 text-white animate-fade-up">
               {leftContent}
             </div>
-            <div className="lg:col-span-5 animate-fade-up">{rightCard}</div>
+            <div className="lg:col-span-5 animate-fade-up [animation-delay:90ms]">{rightCard}</div>
           </div>
         ) : (
           <div className="mx-auto max-w-3xl text-center text-white animate-fade-up">

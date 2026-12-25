@@ -11,7 +11,7 @@ const STEP_ICONS = [ClipboardList, Compass, Building2, Wallet, CheckCircle2];
 
 export function AdmissionTimeline({ steps = ADMISSION_JOURNEY_STEPS }) {
   return (
-    <ol className="space-y-4">
+    <ol className="space-y-4 reveal-stagger">
       {steps.map((item, idx) => {
         const Icon = STEP_ICONS[idx % STEP_ICONS.length];
         const isLast = idx === steps.length - 1;

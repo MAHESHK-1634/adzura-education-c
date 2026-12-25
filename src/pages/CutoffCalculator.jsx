@@ -3,6 +3,7 @@ import { CutoffCalculator as CutoffCalculatorWidget } from '../components/calcul
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
+import { Reveal } from '../components/common/Reveal';
 import { MEDIA_ASSETS } from '../config/media';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
@@ -57,7 +58,9 @@ export function CutoffCalculator() {
 
       <section id="calculator-tool" className="bg-soft py-12 sm:py-16 lg:py-20 scroll-mt-24">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <CutoffCalculatorWidget />
+          <Reveal>
+            <CutoffCalculatorWidget />
+          </Reveal>
         </div>
       </section>
 

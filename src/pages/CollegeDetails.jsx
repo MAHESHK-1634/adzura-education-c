@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { EmptyState } from '../components/common/EmptyState';
+import { Reveal } from '../components/common/Reveal';
 import { resolveMediaUrl } from '../config/media';
 import { DEMO_COLLEGES } from '../data/colleges';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
@@ -88,55 +89,59 @@ export function CollegeDetails() {
       </section>
 
       <section className="py-14 sm:py-18 bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="rounded-3xl border border-border bg-ivory p-6 sm:p-8 shadow-card">
-            <h2 className="flex items-center gap-2 text-xl font-bold text-navy">
-              <BookOpen className="h-5 w-5 text-teal" aria-hidden="true" />
-              Available Courses (Demo List)
-            </h2>
-            <ul className="mt-5 space-y-3">
-              {college.courses.map((course) => (
-                <li
-                  key={course}
-                  className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-navy"
-                >
-                  {course}
-                </li>
-              ))}
-            </ul>
-          </div>
+        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 reveal-stagger">
+              <div className="rounded-3xl border border-border bg-ivory p-6 sm:p-8 shadow-card">
+                <h2 className="flex items-center gap-2 text-xl font-bold text-navy">
+                  <BookOpen className="h-5 w-5 text-teal" aria-hidden="true" />
+                  Available Courses (Demo List)
+                </h2>
+                <ul className="mt-5 space-y-3">
+                  {college.courses.map((course) => (
+                    <li
+                      key={course}
+                      className="rounded-xl border border-border bg-surface px-4 py-3 text-sm font-semibold text-navy"
+                    >
+                      {course}
+                    </li>
+                  ))}
+                </ul>
+              </div>
 
-          <div className="rounded-3xl border border-border bg-ivory p-6 sm:p-8 shadow-card flex flex-col justify-between">
-            <div>
-              <h2 className="text-xl font-bold text-navy">Institution Overview Notes</h2>
-              <ul className="mt-5 space-y-3.5">
-                {college.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2.5 text-sm text-slate">
-                    <CheckCircle2 className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+              <div className="rounded-3xl border border-border bg-ivory p-6 sm:p-8 shadow-card flex flex-col justify-between">
+                <div>
+                  <h2 className="text-xl font-bold text-navy">Institution Overview Notes</h2>
+                  <ul className="mt-5 space-y-3.5">
+                    {college.highlights.map((item) => (
+                      <li key={item} className="flex items-start gap-2.5 text-sm text-slate">
+                        <CheckCircle2 className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-            <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row flex-wrap gap-3">
-              <Button
-                to="/book-counselling"
-                state={{
-                  preferredState: college.state,
-                  purpose: `Guidance regarding ${college.name}`,
-                }}
-                variant="primary"
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                Enquire About This Stream
-              </Button>
-              <Button to="/cutoff-calculator" variant="outline" size="lg" className="w-full sm:w-auto">
-                Calculate TNEA Cutoff
-              </Button>
+                <div className="mt-8 pt-6 border-t border-border flex flex-col sm:flex-row flex-wrap gap-3">
+                  <Button
+                    to="/book-counselling"
+                    state={{
+                      preferredState: college.state,
+                      purpose: `Guidance regarding ${college.name}`,
+                    }}
+                    variant="primary"
+                    size="lg"
+                    className="w-full sm:w-auto"
+                  >
+                    Enquire About This Stream
+                  </Button>
+                  <Button to="/cutoff-calculator" variant="outline" size="lg" className="w-full sm:w-auto">
+                    Calculate TNEA Cutoff
+                  </Button>
+                </div>
+              </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 

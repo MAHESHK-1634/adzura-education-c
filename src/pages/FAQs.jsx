@@ -11,6 +11,7 @@ import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
 import { EmptyState } from '../components/common/EmptyState';
+import { Reveal } from '../components/common/Reveal';
 import { FAQAccordion } from '../components/guide/FAQAccordion';
 import { MEDIA_ASSETS } from '../config/media';
 import { COMPANY_INFO } from '../data/company';
@@ -91,7 +92,8 @@ export function FAQs() {
       {/* Main Two-Column FAQ Content */}
       <section id="faq-list" className="py-12 sm:py-16 lg:py-20 bg-ivory scroll-mt-24">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          <Reveal>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
             {/* Sticky Left Support Card */}
             <aside className="lg:col-span-4 lg:sticky lg:top-28 space-y-5 order-2 lg:order-1">
               <div className="rounded-3xl bg-navy p-6 sm:p-8 text-surface shadow-card space-y-5">
@@ -227,6 +229,7 @@ export function FAQs() {
               )}
             </div>
           </div>
+          </Reveal>
         </div>
       </section>
 

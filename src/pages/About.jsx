@@ -132,7 +132,7 @@ export function About() {
       <section className="py-14 sm:py-20 bg-ivory border-b border-border">
         <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
           <Reveal>
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch reveal-stagger">
               <article className="lg:col-span-7 rounded-3xl border border-border bg-surface p-6 sm:p-10 shadow-card flex flex-col justify-between">
                 <div>
                   <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-teal text-surface">
@@ -186,7 +186,7 @@ export function About() {
               </div>
 
               {/* Swapped: 5-Step Card on Left (Desktop) */}
-              <div className="lg:col-span-7 order-2 lg:order-1 divide-y divide-white/15 rounded-3xl border border-teal/20 bg-gradient-to-br from-[#076B76] via-[#0A5368] to-[#0F1F3D] px-5 sm:px-8 text-white shadow-card">
+              <div className="lg:col-span-7 order-2 lg:order-1 divide-y divide-white/15 rounded-3xl border border-teal/20 bg-gradient-to-br from-[#076B76] via-[#0A5368] to-[#0F1F3D] px-5 sm:px-8 text-white shadow-card reveal-stagger">
                 {OUR_APPROACH.map((item) => (
                   <div key={item.step} className="py-6 flex items-start gap-4 sm:gap-5">
                     <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/15 border border-white/20 font-heading text-sm font-extrabold text-[#F5B942] tabular-nums mt-0.5">

@@ -79,7 +79,7 @@ export function Home() {
                   description={COMPANY_INFO.description}
                 />
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2 reveal-stagger">
                   {INTRO_HIGHLIGHTS.map((item) => {
                     const Icon = item.icon;
                     return (
@@ -132,7 +132,7 @@ export function Home() {
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 reveal-stagger">
               <ServiceCard
                 service={SERVICES[0]}
                 index={0}
@@ -242,7 +242,7 @@ export function Home() {
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
               {featuredDemoColleges.map((college) => (
                 <CollegeCard
                   key={college.id}
