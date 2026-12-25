@@ -5,4 +5,16 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   base: '/',
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'firebase-app': ['firebase/app'],
+          'firebase-firestore': ['firebase/firestore'],
+          'firebase-auth': ['firebase/auth'],
+        },
+      },
+    },
+  },
 });

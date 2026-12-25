@@ -44,24 +44,32 @@ export function AdminBookingCreate() {
     purpose: '',
     notes: '',
   });
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.studentName.trim() || !form.mobileNumber.trim()) {
       setError('Student Name and Mobile Number are required.');
       return;
     }
-    addBooking({
-      ...form,
-      studentName: form.studentName.trim(),
-      parentName: form.parentName.trim(),
-      mobileNumber: form.mobileNumber.trim(),
-      email: form.email.trim(),
-      purpose: form.purpose.trim(),
-      notes: form.notes.trim(),
-    });
-    navigate('/admin/bookings');
+    setSaving(true);
+    setError('');
+    try {
+      await addBooking({
+        ...form,
+        studentName: form.studentName.trim(),
+        parentName: form.parentName.trim(),
+        mobileNumber: form.mobileNumber.trim(),
+        email: form.email.trim(),
+        purpose: form.purpose.trim(),
+        notes: form.notes.trim(),
+      });
+      navigate('/admin/bookings');
+    } catch (err) {
+      setError(err?.message || 'Unable to save booking right now.');
+      setSaving(false);
+    }
   };
 
   return (
@@ -266,9 +274,9 @@ export function AdminBookingCreate() {
           <Button to="/admin/bookings" variant="outline" size="md" className="w-full sm:w-auto">
             Cancel
           </Button>
-          <Button type="submit" variant="primary" size="md" className="w-full sm:w-auto">
+          <Button type="submit" variant="primary" size="md" disabled={saving} className="w-full sm:w-auto">
             <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
-            Save Counselling Booking
+            {saving ? 'Saving...' : 'Save Counselling Booking'}
           </Button>
         </div>
       </form>

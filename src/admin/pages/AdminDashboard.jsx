@@ -149,49 +149,55 @@ export function AdminDashboard() {
           </div>
 
           <div className="divide-y divide-border">
-            {bookings.slice(0, 4).map((booking) => (
-              <div
-                key={booking.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => navigate(`/admin/bookings/${booking.id}`)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    navigate(`/admin/bookings/${booking.id}`);
-                  }
-                }}
-                className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-ivory transition-colors cursor-pointer group"
-              >
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-heading text-sm font-bold text-navy group-hover:text-teal transition-colors truncate">
-                      {booking.studentName}
+            {bookings.length === 0 ? (
+              <p className="px-5 py-8 text-center text-xs sm:text-sm text-slate">
+                No counselling bookings yet. New student requests will appear here live.
+              </p>
+            ) : (
+              bookings.slice(0, 4).map((booking) => (
+                <div
+                  key={booking.id}
+                  role="button"
+                  tabIndex={0}
+                  onClick={() => navigate(`/admin/bookings/${booking.id}`)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      navigate(`/admin/bookings/${booking.id}`);
+                    }
+                  }}
+                  className="px-5 py-4 flex items-center justify-between gap-3 hover:bg-ivory transition-colors cursor-pointer group"
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-heading text-sm font-bold text-navy group-hover:text-teal transition-colors truncate">
+                        {booking.studentName}
+                      </p>
+                      <StatusBadge status={booking.status} />
+                    </div>
+                    <p className="mt-1 text-xs text-slate">
+                      {booking.preferredCourse} • {booking.preferredState} •{' '}
+                      <span className="tabular-nums">{booking.preferredDate}</span>
                     </p>
-                    <StatusBadge status={booking.status} />
                   </div>
-                  <p className="mt-1 text-xs text-slate">
-                    {booking.preferredCourse} • {booking.preferredState} •{' '}
-                    <span className="tabular-nums">{booking.preferredDate}</span>
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <a
-                    href={`tel:${booking.mobileNumber.replace(/\s+/g, '')}`}
-                    onClick={(e) => e.stopPropagation()}
-                    className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-soft px-3 py-1.5 text-xs font-semibold text-navy hover:border-teal hover:text-teal tabular-nums"
-                  >
-                    <Phone className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                    {booking.mobileNumber}
-                  </a>
-                  <ChevronRight
-                    className="h-4 w-4 text-slate group-hover:text-teal group-hover:translate-x-0.5 transition-all"
-                    aria-hidden="true"
-                  />
+                  <div className="flex items-center gap-2 shrink-0">
+                    <a
+                      href={`tel:${booking.mobileNumber.replace(/\s+/g, '')}`}
+                      onClick={(e) => e.stopPropagation()}
+                      className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-border bg-soft px-3 py-1.5 text-xs font-semibold text-navy hover:border-teal hover:text-teal tabular-nums"
+                    >
+                      <Phone className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                      {booking.mobileNumber}
+                    </a>
+                    <ChevronRight
+                      className="h-4 w-4 text-slate group-hover:text-teal group-hover:translate-x-0.5 transition-all"
+                      aria-hidden="true"
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))
+            )}
           </div>
         </section>
 
@@ -277,33 +283,39 @@ export function AdminDashboard() {
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
-          {enquiries.slice(0, 3).map((item) => (
-            <div
-              key={item.id}
-              role="button"
-              tabIndex={0}
-              onClick={() => navigate(`/admin/enquiries/${item.id}`)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  navigate(`/admin/enquiries/${item.id}`);
-                }
-              }}
-              className="p-5 space-y-2.5 hover:bg-ivory transition-colors cursor-pointer group"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-heading text-sm font-bold text-navy group-hover:text-teal transition-colors truncate">
-                  {item.fullName}
-                </p>
-                <StatusBadge status={item.status} />
+        {enquiries.length === 0 ? (
+          <p className="px-5 py-8 text-center text-xs sm:text-sm text-slate">
+            No contact enquiries yet. Messages sent via Contact Us will appear here live.
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-border">
+            {enquiries.slice(0, 3).map((item) => (
+              <div
+                key={item.id}
+                role="button"
+                tabIndex={0}
+                onClick={() => navigate(`/admin/enquiries/${item.id}`)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    navigate(`/admin/enquiries/${item.id}`);
+                  }
+                }}
+                className="p-5 space-y-2.5 hover:bg-ivory transition-colors cursor-pointer group"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-heading text-sm font-bold text-navy group-hover:text-teal transition-colors truncate">
+                    {item.fullName}
+                  </p>
+                  <StatusBadge status={item.status} />
+                </div>
+                <p className="text-xs font-semibold text-teal">{item.courseInterest}</p>
+                <p className="text-xs text-slate line-clamp-2 leading-relaxed">{item.message}</p>
+                <p className="text-[11px] text-slate-light tabular-nums">{item.createdAt}</p>
               </div>
-              <p className="text-xs font-semibold text-teal">{item.courseInterest}</p>
-              <p className="text-xs text-slate line-clamp-2 leading-relaxed">{item.message}</p>
-              <p className="text-[11px] text-slate-light tabular-nums">{item.createdAt}</p>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </section>
     </div>
   );

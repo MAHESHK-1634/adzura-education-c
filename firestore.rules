@@ -1,0 +1,47 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function validText(field, maxLen) {
+      return field is string && field.size() > 0 && field.size() <= maxLen;
+    }
+
+    // Publicly readable college directory & consultancy settings; authenticated admin writes only
+    match /colleges/{collegeId} {
+      allow read: if true;
+      allow create, update, delete: if isSignedIn();
+    }
+
+    match /settings/{docId} {
+      allow read: if true;
+      allow write: if isSignedIn();
+    }
+
+    // Students & parents can create valid Pending bookings; only signed-in admins can read/manage
+    match /bookings/{bookingId} {
+      allow create: if validText(request.resource.data.studentName, 120)
+        && validText(request.resource.data.mobileNumber, 25)
+        && validText(request.resource.data.preferredCourse, 60)
+        && validText(request.resource.data.preferredState, 60)
+        && validText(request.resource.data.purpose, 1000)
+        && request.resource.data.consent == true
+        && request.resource.data.status == 'Pending';
+      allow read, update, delete: if isSignedIn();
+    }
+
+    // Students & parents can create valid Unread enquiries; only signed-in admins can read/manage
+    match /enquiries/{enquiryId} {
+      allow create: if validText(request.resource.data.fullName, 120)
+        && validText(request.resource.data.mobileNumber, 25)
+        && validText(request.resource.data.email, 160)
+        && validText(request.resource.data.courseInterest, 60)
+        && validText(request.resource.data.message, 2000)
+        && request.resource.data.status == 'Unread';
+      allow read, update, delete: if isSignedIn();
+    }
+  }
+}

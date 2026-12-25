@@ -11,6 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import { BOOKING_COURSE_OPTIONS } from '../../data/courses';
+import { submitContactEnquiry } from '../../services/firebaseService';
 import { validateContactForm } from '../../utils/validation';
 import { Button } from '../common/Button';
 
@@ -43,6 +44,8 @@ export function ContactForm({ defaultCourse = '' }) {
     courseInterest: defaultCourse,
   });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
 
   const handleChange = (e) => {
@@ -63,7 +66,7 @@ export function ContactForm({ defaultCourse = '' }) {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateContactForm(formData);
     if (Object.keys(validationErrors).length > 0) {
@@ -71,13 +74,25 @@ export function ContactForm({ defaultCourse = '' }) {
       return;
     }
 
-    setSubmittedRecord({ ...formData });
-    setErrors({});
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await submitContactEnquiry(formData);
+      setSubmittedRecord({ ...formData });
+      setErrors({});
+    } catch (err) {
+      setSubmitError(
+        err?.message || 'Unable to send message right now. Please call us at +91 91599 40109.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setFormData(INITIAL_CONTACT);
     setErrors({});
+    setSubmitError('');
     setSubmittedRecord(null);
   };
 
@@ -304,10 +319,16 @@ export function ContactForm({ defaultCourse = '' }) {
         )}
       </div>
 
+      {submitError && (
+        <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm font-medium text-red-700">
+          {submitError}
+        </p>
+      )}
+
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
-        <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">
+        <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full sm:w-auto">
           <Send className="h-4 w-4" aria-hidden="true" />
-          Submit Enquiry
+          {submitting ? 'Sending...' : 'Submit Enquiry'}
         </Button>
         <Button
           type="button"

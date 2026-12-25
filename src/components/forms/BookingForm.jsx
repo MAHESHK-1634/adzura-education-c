@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CalendarCheck2, CheckCircle2, RotateCcw } from 'lucide-react';
 import { BOOKING_COURSE_OPTIONS, STATES } from '../../data/courses';
+import { submitCounsellingBooking } from '../../services/firebaseService';
 import { validateBookingForm } from '../../utils/validation';
 import { Button } from '../common/Button';
 
@@ -40,6 +41,8 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
     purpose: initialPurpose,
   });
   const [errors, setErrors] = useState({});
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState('');
   const [bookingPreview, setBookingPreview] = useState(null);
 
   const handleChange = (e) => {
@@ -53,7 +56,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validationErrors = validateBookingForm(formData);
     if (Object.keys(validationErrors).length > 0) {
@@ -61,13 +64,25 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
       return;
     }
 
-    setBookingPreview({ ...formData });
-    setErrors({});
+    setSubmitting(true);
+    setSubmitError('');
+    try {
+      await submitCounsellingBooking(formData);
+      setBookingPreview({ ...formData });
+      setErrors({});
+    } catch (err) {
+      setSubmitError(
+        err?.message || 'Unable to submit booking right now. Please call us directly at +91 91599 40109.'
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleReset = () => {
     setFormData(INITIAL_BOOKING);
     setErrors({});
+    setSubmitError('');
     setBookingPreview(null);
   };
 
@@ -377,10 +392,16 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
         )}
       </div>
 
+      {submitError && (
+        <p className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm font-medium text-red-700">
+          {submitError}
+        </p>
+      )}
+
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
-        <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">
+        <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full sm:w-auto">
           <CalendarCheck2 className="h-4 w-4" aria-hidden="true" />
-          Request Counselling Session
+          {submitting ? 'Submitting Request...' : 'Request Counselling Session'}
         </Button>
         <Button
           type="button"

@@ -13,18 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
-import { MEDIA_ASSETS, resolveMediaUrl } from '../../config/media';
+import { CAMPUS_IMAGE_PRESETS, resolveMediaUrl } from '../../config/media';
 import { STATES, STREAMS } from '../../data/courses';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AdminSelect } from '../components/AdminControls';
 import { useAdminData } from '../context/AdminContext';
-
-const CAMPUS_IMAGE_PRESETS = [
-  { key: 'engineering', label: 'Campus Building (Engineering)', asset: MEDIA_ASSETS.colleges.engineeringCampus },
-  { key: 'hero', label: 'Students on Campus', asset: MEDIA_ASSETS.heroCampus },
-  { key: 'library', label: 'Library & Classrooms (Arts / Medical)', asset: MEDIA_ASSETS.studyLibrary },
-  { key: 'law', label: 'Legal Studies / Academic Hall', asset: MEDIA_ASSETS.colleges.lawCampus },
-];
 
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
@@ -41,7 +34,7 @@ export function AdminCollegeForm() {
   const { id } = useParams();
   const navigate = useNavigate();
   const fileInputRef = useRef(null);
-  const { colleges, saveCollege, deleteCollege } = useAdminData();
+  const { colleges, saveCollege, deleteCollege, uploadCollegeImage } = useAdminData();
 
   const existing = id ? colleges.find((c) => c.id === id) : null;
   const isEditing = Boolean(existing);
@@ -72,41 +65,41 @@ export function AdminCollegeForm() {
     admissionNotes:
       existing?.admissionNotes ||
       'Verify current counselling codes, seat availability, and official notifications before applying.',
-    imagePresetKey: existing?.image?.cloudinaryPublicId ? 'engineering' : 'engineering',
-    uploadedImageData: existing?.image?.localFallback?.startsWith('data:image/')
-      ? existing.image.localFallback
-      : '',
+    imagePresetKey: existing?.image?.presetKey || 'engineering',
+    uploadedImageUrl: existing?.image?.url || '',
     uploadedFileName: existing?.image?.uploadedFileName || '',
     imageAlt: existing?.image?.alt || 'College academic campus building',
   }));
 
   const [newCourseInput, setNewCourseInput] = useState('');
   const [newHighlightInput, setNewHighlightInput] = useState('');
+  const [imageUploading, setImageUploading] = useState(false);
   const [imageError, setImageError] = useState('');
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [slugTouched, setSlugTouched] = useState(Boolean(existing));
 
   const selectedImageObject = useMemo(() => {
-    if (form.uploadedImageData) {
+    if (form.uploadedImageUrl) {
       return {
-        localFallback: form.uploadedImageData,
+        url: form.uploadedImageUrl,
         uploadedFileName: form.uploadedFileName,
         alt: form.imageAlt.trim() || form.name || 'College campus',
       };
     }
-    const preset =
-      CAMPUS_IMAGE_PRESETS.find((p) => p.key === form.imagePresetKey) ||
-      CAMPUS_IMAGE_PRESETS[0];
     return {
-      ...preset.asset,
-      alt: form.imageAlt.trim() || preset.asset.alt,
+      presetKey: form.imagePresetKey,
+      alt:
+        form.imageAlt.trim() ||
+        CAMPUS_IMAGE_PRESETS.find((p) => p.key === form.imagePresetKey)?.alt ||
+        'College academic campus',
     };
   }, [form]);
 
   const previewImageUrl = resolveMediaUrl(selectedImageObject);
 
-  const handleImageFileSelect = (e) => {
+  const handleImageFileSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -121,23 +114,28 @@ export function AdminCollegeForm() {
     }
 
     setImageError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setForm((prev) => ({
-          ...prev,
-          uploadedImageData: reader.result,
-          uploadedFileName: file.name,
-        }));
-      }
-    };
-    reader.readAsDataURL(file);
+    setImageUploading(true);
+    try {
+      const slugPrefix = form.slug || buildSlug(form.name) || 'college';
+      const downloadUrl = await uploadCollegeImage(file, slugPrefix);
+      setForm((prev) => ({
+        ...prev,
+        uploadedImageUrl: downloadUrl,
+        uploadedFileName: file.name,
+      }));
+    } catch (err) {
+      setImageError(
+        err?.message || 'Unable to upload image to the education folder.'
+      );
+    } finally {
+      setImageUploading(false);
+    }
   };
 
   const handleClearUploadedImage = () => {
     setForm((prev) => ({
       ...prev,
-      uploadedImageData: '',
+      uploadedImageUrl: '',
       uploadedFileName: '',
     }));
     setImageError('');
@@ -184,7 +182,7 @@ export function AdminCollegeForm() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.name.trim() || !form.district.trim() || !form.overview.trim()) {
       setError('Institution Name, District, and Campus Overview are required.');
@@ -200,38 +198,43 @@ export function AdminCollegeForm() {
         ? { min: Number(form.cutoffMin), max: Number(form.cutoffMax) }
         : null;
 
-    saveCollege({
-      id: existing?.id || `college-${Date.now()}`,
-      slug: form.slug.trim() || buildSlug(form.name),
-      name: form.name.trim(),
-      shortCode: form.shortCode.trim() || 'INST-NEW',
-      stream: form.stream,
-      state: form.state,
-      district: form.district.trim(),
-      location: `${form.district.trim()}, ${form.state}`,
-      institutionType: form.institutionType.trim() || 'Higher Education Institution',
-      image: selectedImageObject,
-      courses: form.courses,
-      sampleCutoffRange: computedCutoff,
-      overview: form.overview.trim(),
-      highlights: form.highlights.length
-        ? form.highlights
-        : ['Academic overview available upon enquiry'],
-      admissionNotes: form.admissionNotes.trim(),
-    });
-
-    navigate('/admin/colleges');
+    setSaving(true);
+    setError('');
+    try {
+      await saveCollege({
+        ...(existing?.id ? { id: existing.id } : {}),
+        slug: form.slug.trim() || buildSlug(form.name),
+        name: form.name.trim(),
+        shortCode: form.shortCode.trim() || 'INST-NEW',
+        stream: form.stream,
+        state: form.state,
+        district: form.district.trim(),
+        location: `${form.district.trim()}, ${form.state}`,
+        institutionType: form.institutionType.trim() || 'Higher Education Institution',
+        image: selectedImageObject,
+        courses: form.courses,
+        sampleCutoffRange: computedCutoff,
+        overview: form.overview.trim(),
+        highlights: form.highlights.length
+          ? form.highlights
+          : ['Academic overview available upon enquiry'],
+        admissionNotes: form.admissionNotes.trim(),
+      });
+      navigate('/admin/colleges');
+    } catch (err) {
+      setError(err?.message || 'Unable to save college profile.');
+      setSaving(false);
+    }
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (!existing) return;
-    deleteCollege(existing.id);
+    await deleteCollege(existing.id);
     navigate('/admin/colleges');
   };
 
   return (
     <div className="space-y-6">
-      {/* Header + Back Link */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border">
         <div>
           <Link
@@ -245,7 +248,7 @@ export function AdminCollegeForm() {
             {isEditing ? `Edit: ${existing.name}` : 'Add New College Profile'}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-slate">
-            Complete institution details reflected on the Explore Colleges directory and College Details pages.
+            Complete institution details synced live to Explore Colleges and College Details.
           </p>
         </div>
 
@@ -279,7 +282,6 @@ export function AdminCollegeForm() {
       </div>
 
       <form onSubmit={handleSubmit} className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        {/* Left: Full Structured Form */}
         <div className="xl:col-span-8 space-y-6">
           {error && (
             <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs sm:text-sm font-semibold text-red-700">
@@ -287,7 +289,7 @@ export function AdminCollegeForm() {
             </div>
           )}
 
-          {/* 1. Identity & Classification */}
+          {/* 1. Identity */}
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card space-y-4">
             <h2 className="font-heading text-base font-extrabold text-navy border-b border-border pb-3">
               1. Institution Identity &amp; URL
@@ -493,7 +495,7 @@ export function AdminCollegeForm() {
             </div>
           </section>
 
-          {/* 4. Overview, Highlights & Admission Notes */}
+          {/* 4. Overview & Highlights */}
           <section className="rounded-2xl border border-border bg-surface p-5 sm:p-6 shadow-card space-y-4">
             <h2 className="font-heading text-base font-extrabold text-navy border-b border-border pb-3">
               4. Overview, Highlights &amp; Advisory Notes
@@ -587,12 +589,16 @@ export function AdminCollegeForm() {
                 </span>
                 <div className="min-w-0">
                   <p className="font-heading text-sm font-bold text-navy truncate">
-                    {form.uploadedFileName
-                      ? `Selected: ${form.uploadedFileName}`
-                      : 'Upload Campus Image Directly'}
+                    {imageUploading
+                      ? 'Uploading image...'
+                      : form.uploadedFileName
+                        ? `Uploaded: ${form.uploadedFileName}`
+                        : form.uploadedImageUrl
+                          ? 'Custom uploaded campus photo active'
+                          : 'Upload Campus Image Directly'}
                   </p>
                   <p className="text-xs text-slate mt-0.5">
-                    Supports JPG, PNG, or WebP images (up to 5 MB).
+                    Accepts JPG, PNG, or WebP images (up to 5 MB) stored in the <code className="font-mono text-teal">education</code> folder.
                   </p>
                 </div>
               </div>
@@ -603,18 +609,27 @@ export function AdminCollegeForm() {
                   type="file"
                   accept="image/jpeg,image/jpg,image/png,image/webp"
                   onChange={handleImageFileSelect}
+                  disabled={imageUploading}
                   className="hidden"
                   id="college-photo-upload"
                 />
                 <label
                   htmlFor="college-photo-upload"
-                  className="flex-1 sm:flex-none inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-teal px-4 py-2 text-xs font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer"
+                  className={`flex-1 sm:flex-none inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-teal px-4 py-2 text-xs font-bold text-white hover:bg-teal-dark transition-colors cursor-pointer ${
+                    imageUploading ? 'opacity-60 pointer-events-none' : ''
+                  }`}
                 >
                   <Upload className="h-4 w-4" aria-hidden="true" />
-                  <span>{form.uploadedImageData ? 'Replace Image' : 'Choose Image'}</span>
+                  <span>
+                    {imageUploading
+                      ? 'Uploading...'
+                      : form.uploadedImageUrl
+                        ? 'Replace Image'
+                        : 'Choose Image'}
+                  </span>
                 </label>
 
-                {form.uploadedImageData && (
+                {form.uploadedImageUrl && (
                   <button
                     type="button"
                     onClick={handleClearUploadedImage}
@@ -668,14 +683,24 @@ export function AdminCollegeForm() {
             <Button to="/admin/colleges" variant="outline" size="lg" className="w-full sm:w-auto">
               Cancel
             </Button>
-            <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">
+            <Button
+              type="submit"
+              variant="primary"
+              size="lg"
+              disabled={saving || imageUploading}
+              className="w-full sm:w-auto"
+            >
               <Save className="h-4 w-4" aria-hidden="true" />
-              {isEditing ? 'Save College Changes' : 'Create College Listing'}
+              {saving
+                ? 'Saving...'
+                : isEditing
+                  ? 'Save College Changes'
+                  : 'Create College Listing'}
             </Button>
           </div>
         </div>
 
-        {/* Right: Sticky Live Customer Card Preview */}
+        {/* Live Card Preview */}
         <aside className="xl:col-span-4 xl:sticky xl:top-24 space-y-4">
           <p className="text-xs font-bold uppercase tracking-wider text-teal">
             Customer Card Preview

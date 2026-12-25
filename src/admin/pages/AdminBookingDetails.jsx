@@ -34,6 +34,7 @@ export function AdminBookingDetails() {
   });
 
   const [notesDraft, setNotesDraft] = useState(booking?.notes || '');
+  const [savingNotes, setSavingNotes] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -48,15 +49,17 @@ export function AdminBookingDetails() {
     );
   }
 
-  const handleSaveNotes = (e) => {
+  const handleSaveNotes = async (e) => {
     e.preventDefault();
-    updateBooking(booking.id, { notes: notesDraft });
+    setSavingNotes(true);
+    await updateBooking(booking.id, { notes: notesDraft });
+    setSavingNotes(false);
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 2500);
   };
 
-  const handleDelete = () => {
-    deleteBooking(booking.id);
+  const handleDelete = async () => {
+    await deleteBooking(booking.id);
     navigate('/admin/bookings');
   };
 
@@ -216,9 +219,9 @@ export function AdminBookingDetails() {
                   Visible only to Adzura counsellors inside the Admin Portal.
                 </span>
               )}
-              <Button type="submit" variant="primary" size="sm">
+              <Button type="submit" variant="primary" size="sm" disabled={savingNotes}>
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Save Notes
+                {savingNotes ? 'Saving...' : 'Save Notes'}
               </Button>
             </div>
           </form>

@@ -1,20 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
   ExternalLink,
   Eye,
   EyeOff,
   Lock,
   Mail,
-  ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { Button } from '../../components/common/Button';
+import { LoadingState } from '../../components/common/LoadingState';
 import { COMPANY_INFO } from '../../data/company';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
-import { getLockoutState } from '../../utils/security';
 import { useAdminData } from '../context/AdminContext';
 
 export function AdminLogin() {
@@ -23,36 +23,27 @@ export function AdminLogin() {
     description: 'Secure administrator access for Adzura Educational Service.',
   });
 
-  const { loginAdmin, loginQuickAccess } = useAdminData();
+  const { loginAdmin, resetAdminPassword, authLoading, firebaseConfigured } = useAdminData();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const [lockSeconds, setLockSeconds] = useState(() => {
-    const lock = getLockoutState();
-    return lock.lockedUntil && lock.lockedUntil > Date.now()
-      ? Math.ceil((lock.lockedUntil - Date.now()) / 1000)
-      : 0;
-  });
+  const [sendingReset, setSendingReset] = useState(false);
 
-  useEffect(() => {
-    if (lockSeconds <= 0) return;
-    const timer = setInterval(() => {
-      const lock = getLockoutState();
-      if (!lock.lockedUntil || Date.now() >= lock.lockedUntil) {
-        setLockSeconds(0);
-      } else {
-        setLockSeconds(Math.ceil((lock.lockedUntil - Date.now()) / 1000));
-      }
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [lockSeconds]);
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-[#0F1F3D] flex items-center justify-center px-4">
+        <div className="w-full max-w-md">
+          <LoadingState message="Checking administrator session..." />
+        </div>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (lockSeconds > 0) return;
-
     if (!email.trim() || !password) {
       setError('Please enter your administrator email and password.');
       return;
@@ -60,14 +51,25 @@ export function AdminLogin() {
 
     setSubmitting(true);
     setError('');
+    setNotice('');
     const result = await loginAdmin(email, password);
     setSubmitting(false);
 
     if (!result.ok) {
       setError(result.message);
-      if (result.lockedUntil && result.lockedUntil > Date.now()) {
-        setLockSeconds(Math.ceil((result.lockedUntil - Date.now()) / 1000));
-      }
+    }
+  };
+
+  const handlePasswordReset = async () => {
+    setSendingReset(true);
+    setError('');
+    setNotice('');
+    const result = await resetAdminPassword(email);
+    setSendingReset(false);
+    if (result.ok) {
+      setNotice(result.message);
+    } else {
+      setError(result.message);
     }
   };
 
@@ -89,9 +91,21 @@ export function AdminLogin() {
               Administrator Sign In
             </h1>
             <p className="mt-1 text-xs sm:text-sm text-slate">
-              Sign in with authorised credentials to access bookings, enquiries, colleges, and settings.
+              Sign in with authorised administrator credentials to manage bookings, enquiries, colleges, and settings.
             </p>
           </div>
+
+          {!firebaseConfigured && (
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-amber-50 border border-amber-200 p-3.5 text-xs text-amber-900">
+              <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
+              <div>
+                <p className="font-bold">Portal Configuration Pending</p>
+                <p className="mt-0.5 leading-relaxed">
+                  Service configuration is unavailable right now. Please verify portal environment settings.
+                </p>
+              </div>
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
@@ -112,8 +126,7 @@ export function AdminLogin() {
                   autoComplete="username"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={lockSeconds > 0}
-                  className="w-full min-h-[44px] rounded-xl border border-border bg-soft/60 pl-10 pr-4 py-2 text-sm text-navy focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15 disabled:opacity-60"
+                  className="w-full min-h-[44px] rounded-xl border border-border bg-soft/60 pl-10 pr-4 py-2 text-sm text-navy focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15"
                   placeholder="Enter administrator email"
                 />
               </div>
@@ -137,8 +150,7 @@ export function AdminLogin() {
                   autoComplete="current-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  disabled={lockSeconds > 0}
-                  className="w-full min-h-[44px] rounded-xl border border-border bg-soft/60 pl-10 pr-11 py-2 text-sm text-navy focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15 disabled:opacity-60"
+                  className="w-full min-h-[44px] rounded-xl border border-border bg-soft/60 pl-10 pr-11 py-2 text-sm text-navy focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15"
                   placeholder="Enter administrator password"
                 />
                 <button
@@ -156,18 +168,15 @@ export function AdminLogin() {
               </div>
             </div>
 
-            {lockSeconds > 0 && (
-              <div className="flex items-start gap-2 rounded-xl bg-amber-50 border border-amber-200 px-3 py-2.5 text-xs font-semibold text-amber-800">
-                <ShieldAlert className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
-                <span>
-                  Sign-in temporarily locked for {lockSeconds}s due to multiple failed attempts.
-                </span>
-              </div>
-            )}
-
-            {error && lockSeconds === 0 && (
+            {error && (
               <p className="rounded-xl bg-red-50 border border-red-200 px-3 py-2 text-xs font-medium text-red-700">
                 {error}
+              </p>
+            )}
+
+            {notice && (
+              <p className="rounded-xl bg-teal-soft border border-teal/25 px-3 py-2 text-xs font-medium text-teal">
+                {notice}
               </p>
             )}
 
@@ -175,30 +184,29 @@ export function AdminLogin() {
               type="submit"
               variant="primary"
               size="lg"
-              disabled={submitting || lockSeconds > 0}
+              disabled={submitting}
               className="w-full"
             >
-              {submitting ? 'Verifying...' : 'Sign In Securely'}
+              {submitting ? 'Signing In...' : 'Sign In Securely'}
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Button>
-          </form>
 
-          <div className="mt-3">
-            <Button
-              type="button"
-              variant="gold"
-              size="md"
-              onClick={loginQuickAccess}
-              className="w-full !bg-[#F5B942] !text-[#0F1F3D] hover:!bg-[#f7c55f] font-bold"
-            >
-              Quick Login as {COMPANY_INFO.counsellor.name} (Temporary)
-            </Button>
-          </div>
+            <div className="text-right">
+              <button
+                type="button"
+                onClick={handlePasswordReset}
+                disabled={sendingReset}
+                className="text-xs font-semibold text-teal hover:text-navy hover:underline disabled:opacity-50 cursor-pointer"
+              >
+                {sendingReset ? 'Sending reset link...' : 'Forgot password? Send reset email'}
+              </button>
+            </div>
+          </form>
 
           <div className="mt-5 pt-4 border-t border-border flex items-start gap-2 text-[11px] text-slate">
             <ShieldCheck className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
             <span>
-              Protected by rate limiting, encrypted credential verification, and automatic inactivity lock.
+              Protected by encrypted session authentication and server-enforced access control.
             </span>
           </div>
         </div>

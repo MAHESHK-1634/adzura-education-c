@@ -21,8 +21,8 @@ import { CollegeCard } from '../components/colleges/CollegeCard';
 import { CollegeModal } from '../components/colleges/CollegeModal';
 import { CourseCard } from '../components/colleges/CourseCard';
 import { MEDIA_ASSETS } from '../config/media';
-import { DEMO_COLLEGES } from '../data/colleges';
 import { COURSES, STATES, STREAMS } from '../data/courses';
+import { useColleges } from '../hooks/useColleges';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const PAGE_SIZE = 6;
@@ -33,6 +33,8 @@ export function Colleges() {
     description:
       'Discover higher education opportunities and filter colleges across Tamil Nadu, Karnataka, and Puducherry by stream, district, and course.',
   });
+
+  const { colleges, loading: collegesLoading } = useColleges();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialStream = searchParams.get('stream') || '';
@@ -71,25 +73,25 @@ export function Colleges() {
   }, [filtersOpen]);
 
   const stateCounts = useMemo(() => {
-    return DEMO_COLLEGES.reduce((acc, item) => {
+    return colleges.reduce((acc, item) => {
       acc[item.state] = (acc[item.state] || 0) + 1;
       return acc;
     }, {});
-  }, []);
+  }, [colleges]);
 
   const streamCounts = useMemo(() => {
-    return DEMO_COLLEGES.reduce((acc, item) => {
+    return colleges.reduce((acc, item) => {
       acc[item.stream] = (acc[item.stream] || 0) + 1;
       return acc;
     }, {});
-  }, []);
+  }, [colleges]);
 
   const availableDistricts = useMemo(() => {
     const source = selectedState
-      ? DEMO_COLLEGES.filter((c) => c.state === selectedState)
-      : DEMO_COLLEGES;
+      ? colleges.filter((c) => c.state === selectedState)
+      : colleges;
     return Array.from(new Set(source.map((c) => c.district))).sort();
-  }, [selectedState]);
+  }, [colleges, selectedState]);
 
   useEffect(() => {
     if (selectedDistrict && !availableDistricts.includes(selectedDistrict)) {
@@ -101,20 +103,20 @@ export function Colleges() {
     const nameTerm = collegeQuery.trim().toLowerCase();
     const courseTerm = courseQuery.trim().toLowerCase();
 
-    return DEMO_COLLEGES.filter((college) => {
+    return colleges.filter((college) => {
       if (selectedState && college.state !== selectedState) return false;
       if (selectedDistrict && college.district !== selectedDistrict) return false;
       if (selectedStream && college.stream !== selectedStream) return false;
       if (nameTerm && !college.name.toLowerCase().includes(nameTerm)) return false;
       if (
         courseTerm &&
-        !college.courses.some((course) => course.toLowerCase().includes(courseTerm))
+        !(college.courses || []).some((course) => course.toLowerCase().includes(courseTerm))
       ) {
         return false;
       }
       return true;
     });
-  }, [collegeQuery, courseQuery, selectedState, selectedDistrict, selectedStream]);
+  }, [colleges, collegeQuery, courseQuery, selectedState, selectedDistrict, selectedStream]);
 
   const visibleColleges = filteredColleges.slice(0, visibleCount);
   const hasMore = visibleCount < filteredColleges.length;
@@ -390,14 +392,18 @@ export function Colleges() {
           </div>
 
           {/* Full-Width College Grid / List */}
-          {isFiltering ? (
-            <LoadingState message="Updating college results..." />
+          {collegesLoading || isFiltering ? (
+            <LoadingState message="Loading college listings..." />
           ) : filteredColleges.length === 0 ? (
             <EmptyState
-              title="No Matching Colleges"
-              description="No colleges matched your current search or filter selection. Clear the filters or talk to Adzura Educational Service for personalised options."
-              actionLabel="Clear All Filters"
-              onAction={handleResetFilters}
+              title={colleges.length === 0 ? 'No Colleges Published Yet' : 'No Matching Colleges'}
+              description={
+                colleges.length === 0
+                  ? 'Colleges added through the Adzura Admin Portal will appear here automatically. Contact our counsellor directly for immediate shortlisting help.'
+                  : 'No colleges matched your current search or filter selection. Clear the filters or talk to Adzura Educational Service for personalised options.'
+              }
+              actionLabel={colleges.length === 0 ? undefined : 'Clear All Filters'}
+              onAction={colleges.length === 0 ? undefined : handleResetFilters}
             />
           ) : (
             <>
@@ -509,7 +515,7 @@ export function Colleges() {
                         selectedState === '' ? 'text-[#F5B942]' : 'text-slate'
                       }`}
                     >
-                      {DEMO_COLLEGES.length}
+                      {colleges.length}
                     </span>
                   </button>
                   {STATES.map((state) => (
@@ -581,7 +587,7 @@ export function Colleges() {
                     }`}
                   >
                     <span>All Streams</span>
-                    <span className="text-xs tabular-nums">{DEMO_COLLEGES.length}</span>
+                    <span className="text-xs tabular-nums">{colleges.length}</span>
                   </button>
                   {STREAMS.map((stream) => (
                     <button

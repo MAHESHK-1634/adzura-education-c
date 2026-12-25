@@ -32,6 +32,7 @@ export function AdminEnquiryDetails() {
   });
 
   const [notesDraft, setNotesDraft] = useState(enquiry?.notes || '');
+  const [savingNotes, setSavingNotes] = useState(false);
   const [savedFeedback, setSavedFeedback] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -46,15 +47,17 @@ export function AdminEnquiryDetails() {
     );
   }
 
-  const handleSaveNotes = (e) => {
+  const handleSaveNotes = async (e) => {
     e.preventDefault();
-    updateEnquiry(enquiry.id, { notes: notesDraft });
+    setSavingNotes(true);
+    await updateEnquiry(enquiry.id, { notes: notesDraft });
+    setSavingNotes(false);
     setSavedFeedback(true);
     setTimeout(() => setSavedFeedback(false), 2500);
   };
 
-  const handleDelete = () => {
-    deleteEnquiry(enquiry.id);
+  const handleDelete = async () => {
+    await deleteEnquiry(enquiry.id);
     navigate('/admin/enquiries');
   };
 
@@ -169,9 +172,9 @@ export function AdminEnquiryDetails() {
               ) : (
                 <span className="text-xs text-slate">Internal notes for counsellor reference.</span>
               )}
-              <Button type="submit" variant="primary" size="sm">
+              <Button type="submit" variant="primary" size="sm" disabled={savingNotes}>
                 <Save className="h-4 w-4" aria-hidden="true" />
-                Save Notes
+                {savingNotes ? 'Saving...' : 'Save Notes'}
               </Button>
             </div>
           </form>

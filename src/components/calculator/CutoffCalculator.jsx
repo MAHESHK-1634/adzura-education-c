@@ -7,7 +7,7 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react';
-import { DEMO_COLLEGES } from '../../data/colleges';
+import { useColleges } from '../../hooks/useColleges';
 import {
   calculateArtsSciencePercentage,
   calculateParamedicalCutoff,
@@ -58,6 +58,7 @@ function MarkInputCard({ id, label, badge, value, onChange, error, placeholder =
 export function CutoffCalculator() {
   const [activeTab, setActiveTab] = useState('engineering');
   const [selectedCollege, setSelectedCollege] = useState(null);
+  const { colleges } = useColleges();
 
   // Engineering state
   const [engMarks, setEngMarks] = useState({ maths: '', physics: '', chemistry: '' });
@@ -98,13 +99,13 @@ export function CutoffCalculator() {
 
   const matchingEngColleges = useMemo(() => {
     if (engCutoff === null) return [];
-    return DEMO_COLLEGES.filter(
+    return colleges.filter(
       (college) =>
         college.stream === 'Engineering' &&
         college.sampleCutoffRange &&
         engCutoff >= college.sampleCutoffRange.min
     );
-  }, [engCutoff]);
+  }, [colleges, engCutoff]);
 
   // Paramedical calculations & validation
   const paraErrors = useMemo(
@@ -137,9 +138,9 @@ export function CutoffCalculator() {
     [paraMarks, useSplitBiology]
   );
 
-  const demoMedicalColleges = useMemo(
-    () => DEMO_COLLEGES.filter((college) => college.stream === 'Medical and Nursing'),
-    []
+  const medicalColleges = useMemo(
+    () => colleges.filter((college) => college.stream === 'Medical and Nursing'),
+    [colleges]
   );
 
   // Arts & Science calculations & validation
@@ -156,9 +157,9 @@ export function CutoffCalculator() {
     [artsMarks]
   );
 
-  const demoArtsColleges = useMemo(
-    () => DEMO_COLLEGES.filter((college) => college.stream === 'Arts and Science'),
-    []
+  const artsColleges = useMemo(
+    () => colleges.filter((college) => college.stream === 'Arts and Science'),
+    [colleges]
   );
 
   // Active tab summary values for Result Panel
@@ -624,15 +625,17 @@ export function CutoffCalculator() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {demoMedicalColleges.map((college) => (
-              <CollegeCard
-                key={college.id}
-                college={college}
-                onQuickView={setSelectedCollege}
-              />
-            ))}
-          </div>
+          {medicalColleges.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {medicalColleges.map((college) => (
+                <CollegeCard
+                  key={college.id}
+                  college={college}
+                  onQuickView={setSelectedCollege}
+                />
+              ))}
+            </div>
+          )}
         </section>
       )}
 
@@ -655,15 +658,17 @@ export function CutoffCalculator() {
             </Button>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {demoArtsColleges.map((college) => (
-              <CollegeCard
-                key={college.id}
-                college={college}
-                onQuickView={setSelectedCollege}
-              />
-            ))}
-          </div>
+          {artsColleges.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {artsColleges.map((college) => (
+                <CollegeCard
+                  key={college.id}
+                  college={college}
+                  onQuickView={setSelectedCollege}
+                />
+              ))}
+            </div>
+          )}
         </section>
       )}
 

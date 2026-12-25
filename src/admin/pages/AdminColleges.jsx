@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, MapPin, Pencil, Plus } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronRight, MapPin, Pencil, Plus, Upload } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
 import { resolveMediaUrl } from '../../config/media';
@@ -13,6 +13,7 @@ import {
 } from '../components/AdminControls';
 import { AdminPageHeader } from '../components/AdminPageHeader';
 import { useAdminData } from '../context/AdminContext';
+import { TN_SPREADSHEET_COLLEGES } from '../data/excelCollegesImport';
 
 export function AdminColleges() {
   useDocumentMeta({
@@ -21,12 +22,41 @@ export function AdminColleges() {
   });
 
   const navigate = useNavigate();
-  const { colleges } = useAdminData();
+  const { colleges, importCollegesCatalog } = useAdminData();
   const [search, setSearch] = useState('');
   const [streamFilter, setStreamFilter] = useState('');
   const [stateFilter, setStateFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [importing, setImporting] = useState(false);
+  const [importFeedback, setImportFeedback] = useState(null);
+
+  const pendingImportCount = useMemo(() => {
+    const existingSlugs = new Set(colleges.map((c) => c.slug).filter(Boolean));
+    return TN_SPREADSHEET_COLLEGES.filter((item) => !existingSlugs.has(item.slug)).length;
+  }, [colleges]);
+
+  const handleImportDirectory = async () => {
+    if (importing || pendingImportCount === 0) return;
+    setImporting(true);
+    setImportFeedback(null);
+    try {
+      const result = await importCollegesCatalog(TN_SPREADSHEET_COLLEGES);
+      setImportFeedback({
+        type: 'success',
+        message: `Uploaded ${result.added} institutions with the default campus image${
+          result.skipped ? ` (${result.skipped} existing entries preserved)` : ''
+        }.`,
+      });
+    } catch (err) {
+      setImportFeedback({
+        type: 'error',
+        message: err?.message || 'Unable to upload the college directory right now.',
+      });
+    } finally {
+      setImporting(false);
+    }
+  };
 
   const filteredColleges = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -59,12 +89,46 @@ export function AdminColleges() {
         title="Colleges Directory"
         description="Click any college row to open its full profile editor including courses, cutoff range, and campus highlights."
         actions={
-          <Button to="/admin/colleges/new" variant="primary" size="sm">
-            <Plus className="h-4 w-4" aria-hidden="true" />
-            Add College
-          </Button>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {pendingImportCount > 0 && (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleImportDirectory}
+                disabled={importing}
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                {importing
+                  ? 'Uploading Directory...'
+                  : `Upload Directory (${pendingImportCount})`}
+              </Button>
+            )}
+            <Button to="/admin/colleges/new" variant="primary" size="sm">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              Add College
+            </Button>
+          </div>
         }
       />
+
+      {importFeedback && (
+        <div
+          role={importFeedback.type === 'error' ? 'alert' : 'status'}
+          className={`flex items-start gap-2.5 rounded-2xl border px-4 py-3 text-sm font-medium ${
+            importFeedback.type === 'error'
+              ? 'border-[#F2B8B5] bg-[#FDF3F2] text-[#9E2A2B]'
+              : 'border-[#B8E2D8] bg-[#EEF9F6] text-[#116454]'
+          }`}
+        >
+          {importFeedback.type === 'error' ? (
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
+          )}
+          <span>{importFeedback.message}</span>
+        </div>
+      )}
 
       {/* Styled Search & Dropdown Filter Bar */}
       <div className="rounded-2xl border border-border bg-surface p-4 shadow-card grid grid-cols-1 md:grid-cols-12 gap-3">

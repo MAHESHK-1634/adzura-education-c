@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { CheckCircle2, Clock, Lock, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, Database, Lock, ShieldCheck } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -11,7 +11,7 @@ export function AdminSettings() {
     description: 'Manage Adzura Educational Service profile details and session security.',
   });
 
-  const { companyInfo, setCompanyInfo, adminUser, logoutAdmin } = useAdminData();
+  const { companyInfo, saveCompanyProfile, adminUser, logoutAdmin } = useAdminData();
   const [form, setForm] = useState({
     name: companyInfo.name,
     counsellorName: companyInfo.counsellor.name,
@@ -22,33 +22,56 @@ export function AdminSettings() {
     description: companyInfo.description,
     shortIntro: companyInfo.shortIntro,
   });
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
   const [savedNotice, setSavedNotice] = useState(false);
 
-  const handleSave = (e) => {
-    e.preventDefault();
-    setCompanyInfo({
-      ...companyInfo,
-      name: form.name.trim(),
-      counsellor: {
-        ...companyInfo.counsellor,
-        name: form.counsellorName.trim(),
-        qualification: form.qualification.trim(),
-        displayName: `${form.counsellorName.trim()}, ${form.qualification.trim()}`,
-      },
-      contacts: {
-        ...companyInfo.contacts,
-        primaryPhone: form.primaryPhone.trim(),
-        primaryPhoneHref: `tel:${form.primaryPhone.replace(/\s+/g, '')}`,
-        secondaryPhone: form.secondaryPhone.trim(),
-        secondaryPhoneHref: `tel:${form.secondaryPhone.replace(/\s+/g, '')}`,
-        email: form.email.trim(),
-        emailHref: `mailto:${form.email.trim()}`,
-      },
-      description: form.description.trim(),
-      shortIntro: form.shortIntro.trim(),
+  useEffect(() => {
+    setForm({
+      name: companyInfo.name,
+      counsellorName: companyInfo.counsellor.name,
+      qualification: companyInfo.counsellor.qualification,
+      primaryPhone: companyInfo.contacts.primaryPhone,
+      secondaryPhone: companyInfo.contacts.secondaryPhone,
+      email: companyInfo.contacts.email,
+      description: companyInfo.description,
+      shortIntro: companyInfo.shortIntro,
     });
-    setSavedNotice(true);
-    setTimeout(() => setSavedNotice(false), 3000);
+  }, [companyInfo]);
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    setSaving(true);
+    setSaveError('');
+    try {
+      await saveCompanyProfile({
+        ...companyInfo,
+        name: form.name.trim(),
+        counsellor: {
+          ...companyInfo.counsellor,
+          name: form.counsellorName.trim(),
+          qualification: form.qualification.trim(),
+          displayName: `${form.counsellorName.trim()}, ${form.qualification.trim()}`,
+        },
+        contacts: {
+          ...companyInfo.contacts,
+          primaryPhone: form.primaryPhone.trim(),
+          primaryPhoneHref: `tel:${form.primaryPhone.replace(/\s+/g, '')}`,
+          secondaryPhone: form.secondaryPhone.trim(),
+          secondaryPhoneHref: `tel:${form.secondaryPhone.replace(/\s+/g, '')}`,
+          email: form.email.trim(),
+          emailHref: `mailto:${form.email.trim()}`,
+        },
+        description: form.description.trim(),
+        shortIntro: form.shortIntro.trim(),
+      });
+      setSavedNotice(true);
+      setTimeout(() => setSavedNotice(false), 3000);
+    } catch (err) {
+      setSaveError(err?.message || 'Unable to save settings.');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -151,10 +174,12 @@ export function AdminSettings() {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-border">
-            {savedNotice ? (
+            {saveError ? (
+              <span className="text-xs font-semibold text-red-600">{saveError}</span>
+            ) : savedNotice ? (
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-teal">
                 <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                Company profile updated
+                Company profile saved to database
               </span>
             ) : (
               <span className="text-xs text-slate">
@@ -162,8 +187,8 @@ export function AdminSettings() {
               </span>
             )}
 
-            <Button type="submit" variant="primary" size="md" className="w-full sm:w-auto">
-              Save Company Profile
+            <Button type="submit" variant="primary" size="md" disabled={saving} className="w-full sm:w-auto">
+              {saving ? 'Saving...' : 'Save Company Profile'}
             </Button>
           </div>
         </form>
@@ -175,25 +200,25 @@ export function AdminSettings() {
             Portal Security Controls
           </h2>
           <p className="text-xs text-footer-text leading-relaxed">
-            Active administrator: <strong className="text-white">{adminUser.email}</strong>
+            Signed in as: <strong className="text-white">{adminUser.email}</strong>
           </p>
 
           <ul className="space-y-2.5 text-xs">
             <li className="flex items-start gap-2.5 rounded-xl bg-white/8 border border-white/10 p-3">
               <Lock className="h-4 w-4 text-[#F5B942] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-bold text-white">Brute-Force Protection</p>
+                <p className="font-bold text-white">Encrypted Session Auth</p>
                 <p className="text-footer-text mt-0.5">
-                  Sign-in automatically locks for 60 seconds after 5 failed attempts.
+                  Administrator sessions are verified via secure token authentication.
                 </p>
               </div>
             </li>
             <li className="flex items-start gap-2.5 rounded-xl bg-white/8 border border-white/10 p-3">
-              <Clock className="h-4 w-4 text-[#F5B942] shrink-0 mt-0.5" aria-hidden="true" />
+              <Database className="h-4 w-4 text-[#F5B942] shrink-0 mt-0.5" aria-hidden="true" />
               <div>
-                <p className="font-bold text-white">30-Minute Inactivity Lock</p>
+                <p className="font-bold text-white">Protected Data Access</p>
                 <p className="text-footer-text mt-0.5">
-                  Idle sessions sign out automatically when inactive or when the tab closes.
+                  Bookings, enquiries, and college directory edits require active sign-in.
                 </p>
               </div>
             </li>

@@ -1,23 +1,55 @@
+import { useEffect, useState } from 'react';
 import { AlertCircle, ArrowLeft, BookOpen, CheckCircle2, MapPin } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { EmptyState } from '../components/common/EmptyState';
+import { LoadingState } from '../components/common/LoadingState';
 import { Reveal } from '../components/common/Reveal';
 import { resolveMediaUrl } from '../config/media';
-import { DEMO_COLLEGES } from '../data/colleges';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
+import { fetchCollegeBySlug } from '../services/firebaseService';
 
 export function CollegeDetails() {
   const { slug } = useParams();
-  const college = DEMO_COLLEGES.find((item) => item.slug === slug);
+  const [college, setCollege] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
+    fetchCollegeBySlug(slug)
+      .then((item) => {
+        if (active) {
+          setCollege(item);
+          setLoading(false);
+        }
+      })
+      .catch(() => {
+        if (active) {
+          setCollege(null);
+          setLoading(false);
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [slug]);
 
   useDocumentMeta({
-    title: college ? college.name : 'College Not Found',
+    title: college ? college.name : 'College Details',
     description: college
       ? college.overview
-      : 'Requested college profile could not be found.',
+      : 'College profile details on Adzura Educational Service.',
   });
+
+  if (loading) {
+    return (
+      <section className="py-20 px-4 sm:px-6 max-w-3xl mx-auto">
+        <LoadingState message="Loading college profile..." />
+      </section>
+    );
+  }
 
   if (!college) {
     return (

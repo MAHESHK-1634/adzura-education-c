@@ -19,9 +19,9 @@ import { AdmissionTimeline } from '../components/home/AdmissionTimeline';
 import { HeroSection } from '../components/home/HeroSection';
 import { ServiceCard } from '../components/home/ServiceCard';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../config/media';
-import { DEMO_COLLEGES } from '../data/colleges';
 import { COMPANY_INFO } from '../data/company';
 import { SERVICES } from '../data/services';
+import { useColleges } from '../hooks/useColleges';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const INTRO_HIGHLIGHTS = [
@@ -47,8 +47,9 @@ export function Home() {
   });
 
   const [previewCollege, setPreviewCollege] = useState(null);
+  const { colleges } = useColleges();
   const studyImageUrl = resolveMediaUrl(MEDIA_ASSETS.studyLibrary);
-  const featuredDemoColleges = DEMO_COLLEGES.slice(0, 3);
+  const featuredColleges = colleges.slice(0, 3);
 
   return (
     <>
@@ -242,15 +243,28 @@ export function Home() {
               </Button>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
-              {featuredDemoColleges.map((college) => (
-                <CollegeCard
-                  key={college.id}
-                  college={college}
-                  onQuickView={setPreviewCollege}
-                />
-              ))}
-            </div>
+            {featuredColleges.length > 0 ? (
+              <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
+                {featuredColleges.map((college) => (
+                  <CollegeCard
+                    key={college.id}
+                    college={college}
+                    onQuickView={setPreviewCollege}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="mt-10 rounded-3xl border border-border bg-surface p-8 text-center shadow-card">
+                <p className="font-heading text-base font-bold text-navy">
+                  College listings added via the Adzura Admin Portal will appear here automatically.
+                </p>
+                <div className="mt-4">
+                  <Button to="/book-counselling" variant="outline" size="md">
+                    Request Personalised College Shortlist
+                  </Button>
+                </div>
+              </div>
+            )}
           </Reveal>
         </div>
       </section>
