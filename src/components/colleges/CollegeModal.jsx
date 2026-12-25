@@ -60,9 +60,11 @@ export function CollegeModal({ college, onClose }) {
               <span className="rounded-full bg-teal px-3 py-0.5 text-xs font-semibold text-surface">
                 {college.stream}
               </span>
-              <span className="rounded-full bg-surface/95 px-3 py-0.5 text-xs font-bold text-navy">
-                Demonstration Data
-              </span>
+              {college.shortCode && (
+                <span className="rounded-full bg-surface/95 px-3 py-0.5 text-xs font-bold text-navy tabular-nums">
+                  {college.shortCode}
+                </span>
+              )}
             </div>
             <h3 id="college-modal-title" className="text-lg sm:text-2xl font-bold text-surface leading-snug">
               {college.name}
@@ -81,7 +83,7 @@ export function CollegeModal({ college, onClose }) {
 
           <div>
             <h4 className="font-heading text-sm font-bold uppercase tracking-wider text-navy">
-              Available Courses (Sample List)
+              Available Courses
             </h4>
             <div className="mt-3 flex flex-wrap gap-2">
               {college.courses.map((course) => (

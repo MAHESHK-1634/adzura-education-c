@@ -234,7 +234,7 @@ export function Home() {
               <SectionHeading
                 eyebrow="College Discovery"
                 title="Explore Institutions Across Streams & Regions"
-                description="Browse sample demonstration institution profiles across Tamil Nadu, Karnataka, and Puducherry before narrowing your shortlist."
+                description="Browse institution profiles across Tamil Nadu, Karnataka, and Puducherry before narrowing your shortlist."
               />
               <Button to="/colleges" variant="primary" size="md">
                 Explore All Colleges
@@ -270,7 +270,7 @@ export function Home() {
                   light
                   eyebrow="TNEA Cutoff Calculator"
                   title="Calculate Your Engineering Cutoff in Seconds."
-                  description="Enter your Class 12 Mathematics, Physics, and Chemistry marks to estimate your TNEA cutoff out of 200 and explore matching demonstration engineering profiles."
+                  description="Enter your Class 12 Mathematics, Physics, and Chemistry marks to estimate your TNEA cutoff out of 200 and explore matching engineering profiles."
                 />
                 <ul className="space-y-2.5 text-sm text-footer-text pt-1">
                   <li className="flex items-center gap-2.5">
@@ -294,7 +294,7 @@ export function Home() {
               <div className="lg:col-span-5">
                 <div className="rounded-3xl border border-surface/15 bg-navy-light/70 p-5 sm:p-8 shadow-2xl backdrop-blur-xs">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-wider text-footer-text">
-                    <span>Sample Calculation Preview</span>
+                    <span>Calculation Preview</span>
                     <span className="rounded-full bg-teal px-2.5 py-0.5 font-semibold text-surface">
                       Engineering
                     </span>

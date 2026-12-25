@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronDown,
-  Info,
   LayoutGrid,
   List,
   RotateCcw,
@@ -32,7 +31,7 @@ export function Colleges() {
   useDocumentMeta({
     title: 'Explore Colleges',
     description:
-      'Discover higher education opportunities and filter demonstration colleges across Tamil Nadu, Karnataka, and Puducherry by stream, district, and course.',
+      'Discover higher education opportunities and filter colleges across Tamil Nadu, Karnataka, and Puducherry by stream, district, and course.',
   });
 
   const [searchParams, setSearchParams] = useSearchParams();
@@ -207,14 +206,6 @@ export function Colleges() {
 
       <section id="college-directory" className="bg-soft py-10 sm:py-14 border-b border-border scroll-mt-24">
         <div className="mx-auto max-w-[1420px] px-4 sm:px-6 lg:px-8 space-y-5">
-          {/* Compact Notice Banner */}
-          <div className="flex items-start gap-3 rounded-2xl border border-border border-l-4 border-l-teal bg-surface px-4 py-3 text-xs sm:text-sm text-navy shadow-2xs">
-            <Info className="h-4 w-4 shrink-0 mt-0.5 text-teal" aria-hidden="true" />
-            <p>
-              <strong>Sample Demonstration Directory:</strong> Profiles below are sample entries for exploring search and filtering—contact Adzura for verified institutional guidance.
-            </p>
-          </div>
-
           {/* Top Search & Filter Trigger Bar */}
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-card space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
@@ -400,11 +391,11 @@ export function Colleges() {
 
           {/* Full-Width College Grid / List */}
           {isFiltering ? (
-            <LoadingState message="Updating demonstration college results..." />
+            <LoadingState message="Updating college results..." />
           ) : filteredColleges.length === 0 ? (
             <EmptyState
-              title="No Matching Demonstration Colleges"
-              description="No sample colleges matched your current search or filter selection. Clear the filters or talk to Adzura Educational Service for personalised options."
+              title="No Matching Colleges"
+              description="No colleges matched your current search or filter selection. Clear the filters or talk to Adzura Educational Service for personalised options."
               actionLabel="Clear All Filters"
               onAction={handleResetFilters}
             />

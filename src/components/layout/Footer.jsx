@@ -214,9 +214,17 @@ export function Footer() {
           <p>
             © {currentYear} {COMPANY_INFO.name}. All rights reserved.
           </p>
-          <p>
-            Estimated cutoffs and sample college profiles should always be verified against official notifications.
-          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <p>
+              Estimated cutoffs and college information should always be verified against official notifications.
+            </p>
+            <Link
+              to="/admin"
+              className="text-surface/80 hover:text-gold font-semibold underline underline-offset-4 transition-colors shrink-0"
+            >
+              Admin Portal
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

@@ -1,6 +1,7 @@
 import campusBuildingImg from '../assets/images/campus-building.jpg';
 import heroStudentsImg from '../assets/images/hero-students.jpg';
 import studyLibraryImg from '../assets/images/study-library.jpg';
+import { sanitizeImageUrl } from '../utils/security';
 
 /**
  * Central image and media configuration.
@@ -23,7 +24,8 @@ export function resolveMediaUrl(asset, width) {
       : CLOUDINARY_CONFIG.defaultTransform;
     return `https://res.cloudinary.com/${CLOUDINARY_CONFIG.cloudName}/image/upload/${transform}/${asset.cloudinaryPublicId}`;
   }
-  return asset.localFallback || asset.url || '';
+  const fallback = asset.localFallback || sanitizeImageUrl(asset.url) || '';
+  return fallback;
 }
 
 export function getResponsiveMediaProps(

@@ -3,7 +3,6 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
-  Info,
   Mail,
   MessageSquare,
   Phone,
@@ -102,10 +101,10 @@ export function ContactForm({ defaultCourse = '' }) {
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h3 className="mt-4 text-2xl font-extrabold text-navy">
-          Enquiry Preview Recorded (Demo)
+          Enquiry Received
         </h3>
         <p className="mt-2 text-sm text-slate leading-relaxed">
-          Thank you, <strong className="text-navy">{submittedRecord.fullName}</strong>. This is a frontend demonstration preview—no data has been sent to a server. For immediate assistance, please call or email Adzura Educational Service directly.
+          Thank you, <strong className="text-navy">{submittedRecord.fullName}</strong>. Our educational counsellor will review your message shortly. For immediate assistance, please call or email Adzura Educational Service directly.
         </p>
 
         <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-soft p-4 border border-border text-sm">
@@ -303,13 +302,6 @@ export function ContactForm({ defaultCourse = '' }) {
         {errors.message && (
           <p className="mt-1.5 text-xs font-medium text-red-600">{errors.message}</p>
         )}
-      </div>
-
-      <div className="flex items-start gap-2 rounded-xl bg-soft px-3.5 py-2.5 text-xs text-slate">
-        <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
-        <span>
-          Frontend demonstration only: validates your details locally and shows a preview without sending data to a server.
-        </span>
       </div>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">

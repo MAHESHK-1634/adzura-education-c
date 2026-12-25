@@ -1,8 +1,10 @@
 import { Suspense, lazy } from 'react';
-import { Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import { EmptyState } from '../components/common/EmptyState';
+import { ArrowRight, Home as HomeIcon, SearchX } from 'lucide-react';
+import { Route, Routes, useLocation } from 'react-router-dom';
+import { Button } from '../components/common/Button';
 import { LoadingState } from '../components/common/LoadingState';
 import { Layout } from '../components/layout/Layout';
+import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { Home } from '../pages/Home';
 
 // Keep Home eager for instant first paint; code-split secondary routes
@@ -27,6 +29,9 @@ const FAQs = lazy(() =>
 const Contact = lazy(() =>
   import('../pages/Contact').then((m) => ({ default: m.Contact }))
 );
+const AdminApp = lazy(() =>
+  import('../admin/AdminApp').then((m) => ({ default: m.AdminApp }))
+);
 
 function RouteLoadingFallback() {
   return (
@@ -37,21 +42,55 @@ function RouteLoadingFallback() {
 }
 
 function NotFoundPage() {
-  const navigate = useNavigate();
+  useDocumentMeta({
+    title: 'Page Not Found',
+    description: 'The requested page could not be found on Adzura Educational Service.',
+  });
+
   return (
-    <section className="py-20 px-4 sm:px-6 max-w-2xl mx-auto">
-      <EmptyState
-        title="Page Not Found"
-        description="The page you requested could not be found. Use the navigation bar or return to the Adzura Educational Service home page."
-        actionLabel="Go to Home"
-        onAction={() => navigate('/')}
-      />
+    <section className="py-16 sm:py-24 px-4 sm:px-6 bg-soft border-b border-border">
+      <div className="mx-auto max-w-2xl rounded-3xl border border-border bg-surface p-8 sm:p-12 text-center shadow-card">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-soft text-teal border border-teal/20">
+          <SearchX className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <p className="mt-4 text-xs font-bold uppercase tracking-[0.18em] text-teal">
+          404 • Page Not Found
+        </p>
+        <h1 className="mt-2 font-heading text-2xl sm:text-3xl font-extrabold text-navy">
+          We Could Not Find That Page
+        </h1>
+        <p className="mx-auto mt-3 max-w-md text-sm sm:text-base text-slate leading-relaxed">
+          The link you opened may have moved or is no longer available. Continue exploring Adzura Educational Service below.
+        </p>
+
+        <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">
+          <Button to="/" variant="primary" size="lg" className="w-full sm:w-auto">
+            <HomeIcon className="h-4 w-4" aria-hidden="true" />
+            Go to Home
+          </Button>
+          <Button to="/colleges" variant="outline" size="lg" className="w-full sm:w-auto">
+            Explore Colleges
+            <ArrowRight className="h-4 w-4 text-teal" aria-hidden="true" />
+          </Button>
+        </div>
+      </div>
     </section>
   );
 }
 
 export function AppRoutes() {
   const location = useLocation();
+  const isAdminRoute = location.pathname.startsWith('/admin');
+
+  if (isAdminRoute) {
+    return (
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Routes>
+          <Route path="/admin/*" element={<AdminApp />} />
+        </Routes>
+      </Suspense>
+    );
+  }
 
   return (
     <Layout>

@@ -564,25 +564,25 @@ export function CutoffCalculator() {
         <p className="font-medium leading-relaxed">{resultConfig.disclaimer}</p>
       </div>
 
-      {/* Matching / Sample Demonstration Colleges per Active Stream */}
+      {/* Matching Colleges per Active Stream */}
       {activeTab === 'engineering' && (
         <section className="space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-teal">
-                Demonstration Preview
+                Stream Directory
               </span>
               <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
-                Sample Demonstration Engineering Profiles
+                Matching Engineering Profiles
               </h3>
               <p className="mt-1 text-sm text-slate">
                 {engCutoff !== null
-                  ? `Illustrative demonstration college cards for a sample benchmark of ${engCutoff} / 200 (not an official eligibility prediction).`
-                  : 'Enter your Mathematics, Physics, and Chemistry marks above to preview sample engineering college cards.'}
+                  ? `Engineering profiles aligned with an estimated score of ${engCutoff} / 200 (verify official counselling eligibility).`
+                  : 'Enter your Mathematics, Physics, and Chemistry marks above to explore matching engineering colleges.'}
               </p>
             </div>
             <Button to="/colleges?stream=Engineering" variant="outline" size="sm">
-              Browse All Demo Colleges
+              Browse Engineering Colleges
             </Button>
           </div>
 
@@ -599,7 +599,7 @@ export function CutoffCalculator() {
               </div>
             ) : (
               <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-slate">
-                No demonstration entries match that exact sample filter range, but many branches and pathways exist across Engineering and Technology. Connect with Adzura Educational Service to discuss suitable options.
+                No listed profiles match that exact cutoff range right now, but many branches and pathways exist across Engineering and Technology. Connect with Adzura Educational Service to discuss suitable options.
               </div>
             ))}
         </section>
@@ -610,13 +610,13 @@ export function CutoffCalculator() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-teal">
-                Demonstration Preview
+                Stream Directory
               </span>
               <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
-                Sample Medical &amp; Nursing Profiles
+                Medical &amp; Nursing Profiles
               </h3>
               <p className="mt-1 text-sm text-slate">
-                Illustrative demonstration profiles for Biology-stream pathways. Selection rules differ by paramedical course.
+                Explore institutions for Biology-stream pathways. Selection rules differ by paramedical course.
               </p>
             </div>
             <Button to="/colleges?stream=Medical%20and%20Nursing" variant="outline" size="sm">
@@ -641,13 +641,13 @@ export function CutoffCalculator() {
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-teal">
-                Demonstration Preview
+                Stream Directory
               </span>
               <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
-                Sample Arts &amp; Science Profiles
+                Arts &amp; Science Profiles
               </h3>
               <p className="mt-1 text-sm text-slate">
-                Illustrative demonstration profiles for Arts, Science, and Commerce programmes. Colleges may apply institution-specific selection rules.
+                Explore institutions for Arts, Science, and Commerce programmes. Colleges may apply institution-specific selection rules.
               </p>
             </div>
             <Button to="/colleges?stream=Arts%20and%20Science" variant="outline" size="sm">

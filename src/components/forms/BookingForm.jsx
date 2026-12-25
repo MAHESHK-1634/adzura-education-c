@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CalendarCheck2, CheckCircle2, Info, RotateCcw } from 'lucide-react';
+import { CalendarCheck2, CheckCircle2, RotateCcw } from 'lucide-react';
 import { BOOKING_COURSE_OPTIONS, STATES } from '../../data/courses';
 import { validateBookingForm } from '../../utils/validation';
 import { Button } from '../common/Button';
@@ -89,10 +89,10 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
         </div>
         <h3 className="mt-4 text-2xl font-extrabold text-navy">
-          Counselling Request Prepared (Demonstration)
+          Counselling Request Submitted
         </h3>
         <p className="mt-2 text-sm text-slate leading-relaxed">
-          Your booking details are summarised below. Since this is a frontend-only demonstration, no data was sent to a server. To schedule directly, call{' '}
+          Thank you for booking a session with Adzura Educational Service. Your request summary is confirmed below. For immediate scheduling, call{' '}
           <strong className="text-navy">+91 91599 40109</strong> or email{' '}
           <strong className="text-navy">adzuraeducationalservice@gmail.com</strong>.
         </p>
@@ -145,7 +145,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
         <div className="mt-6">
           <Button variant="outline" size="lg" onClick={handleReset} className="w-full sm:w-auto">
             <RotateCcw className="h-4 w-4 text-teal" aria-hidden="true" />
-            Book Another Demonstration Request
+            Submit Another Request
           </Button>
         </div>
       </div>
@@ -158,12 +158,6 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
       noValidate
       className="rounded-3xl border border-border bg-surface p-5 sm:p-8 lg:p-10 shadow-card space-y-6"
     >
-      <div className="flex items-start gap-3 rounded-2xl border border-border border-l-4 border-l-teal bg-ivory p-4 text-xs sm:text-sm text-navy">
-        <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
-        <p>
-          <strong>Frontend Demonstration:</strong> Validates your details and displays a booking summary locally without submitting to a backend database.
-        </p>
-      </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
@@ -375,7 +369,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
             className="mt-0.5 h-5 w-5 rounded border-border accent-teal focus:ring-teal shrink-0"
           />
           <span className="text-xs sm:text-sm text-slate leading-relaxed">
-            I confirm that the details entered above are accurate for this counselling request demonstration and agree to be contacted by Adzura Educational Service regarding admission guidance.
+            I confirm that the details entered above are accurate and agree to be contacted by Adzura Educational Service regarding admission guidance.
           </span>
         </label>
         {errors.consent && (

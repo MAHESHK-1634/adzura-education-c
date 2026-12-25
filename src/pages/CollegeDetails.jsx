@@ -16,7 +16,7 @@ export function CollegeDetails() {
     title: college ? college.name : 'College Not Found',
     description: college
       ? college.overview
-      : 'Requested demonstration college profile could not be found.',
+      : 'Requested college profile could not be found.',
   });
 
   if (!college) {
@@ -24,7 +24,7 @@ export function CollegeDetails() {
       <section className="py-20 px-4 sm:px-6 max-w-3xl mx-auto">
         <EmptyState
           title="College Profile Not Found"
-          description="The requested demonstration college listing could not be found. Browse our sample directory or contact Adzura Educational Service directly."
+          description="The requested college listing could not be found. Browse our directory or contact Adzura Educational Service directly."
           actionLabel="Back to Explore Colleges"
           onAction={() => window.history.back()}
         />
@@ -52,9 +52,11 @@ export function CollegeDetails() {
                 <span className="rounded-full bg-teal-soft px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-teal border border-teal/20">
                   {college.stream}
                 </span>
-                <span className="rounded-full bg-surface px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy border border-border">
-                  Sample Demonstration Data
-                </span>
+                {college.shortCode && (
+                  <span className="rounded-full bg-surface px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-navy border border-border tabular-nums">
+                    {college.shortCode}
+                  </span>
+                )}
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-extrabold text-navy leading-tight">
@@ -95,7 +97,7 @@ export function CollegeDetails() {
               <div className="rounded-3xl border border-border bg-ivory p-6 sm:p-8 shadow-card">
                 <h2 className="flex items-center gap-2 text-xl font-bold text-navy">
                   <BookOpen className="h-5 w-5 text-teal" aria-hidden="true" />
-                  Available Courses (Demo List)
+                  Available Courses
                 </h2>
                 <ul className="mt-5 space-y-3">
                   {college.courses.map((course) => (

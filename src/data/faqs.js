@@ -59,7 +59,7 @@ export const FAQS = [
     category: 'Counselling',
     question: 'How can I book a counselling appointment?',
     answer:
-      'Visit the Book Counselling page from the navigation bar, share the student details, preferred course, preferred state, and preferred date and time, and submit the form. In this frontend demonstration version, your booking request summary is displayed immediately on screen; for live scheduling, you may also call or email us directly.',
+      'Visit the Book Counselling page from the navigation bar, share the student details, preferred course, preferred state, and preferred date and time, and submit the form. Your booking confirmation is displayed immediately on screen, and our counsellor will reach out to coordinate your session; you may also call or email us directly.',
     ctaLabel: 'Book Counselling',
     ctaTo: '/book-counselling',
   },
