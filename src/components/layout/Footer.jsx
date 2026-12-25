@@ -1,0 +1,224 @@
+import { Link } from 'react-router-dom';
+import {
+  ArrowUpRight,
+  Award,
+  Building2,
+  Calculator,
+  CalendarCheck2,
+  CheckCircle2,
+  ChevronRight,
+  ClipboardCheck,
+  Compass,
+  FileCheck2,
+  GraduationCap,
+  Mail,
+  MapPinned,
+  Phone,
+  PhoneCall,
+  User,
+  Wallet,
+} from 'lucide-react';
+import adzuraLogo from '../../assets/adzura-logo.jpg';
+import { COMPANY_INFO, NAV_LINKS } from '../../data/company';
+import { SERVICES } from '../../data/services';
+
+const SERVICE_ICONS = {
+  Calculator,
+  Compass,
+  Building2,
+  ClipboardCheck,
+  Award,
+  MapPinned,
+  Wallet,
+  FileCheck2,
+};
+
+export function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="bg-navy text-footer-text border-t border-navy-light">
+      <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-8">
+          {/* Brand & Introduction */}
+          <div className="lg:col-span-3 space-y-5">
+            <Link to="/" className="inline-flex items-center gap-3 group">
+              <span className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white p-1 shadow-xs ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105">
+                <img
+                  src={adzuraLogo}
+                  alt="Adzura Educational Service logo"
+                  className="h-9 w-11 object-contain"
+                />
+              </span>
+              <div className="leading-none">
+                <span className="block font-heading text-lg font-extrabold text-surface">
+                  {COMPANY_INFO.name}
+                </span>
+                <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
+                  College Admission Guidance
+                </span>
+              </div>
+            </Link>
+
+            <p className="text-sm leading-relaxed text-footer-text">
+              {COMPANY_INFO.shortIntro}
+            </p>
+
+            <ul className="space-y-2 text-xs text-surface/85">
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
+                <span>Personalised Student &amp; Parent Support</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <CheckCircle2 className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
+                <span>Transparent Course &amp; College Guidance</span>
+              </li>
+            </ul>
+
+            <div className="pt-1">
+              <Link
+                to="/book-counselling"
+                className="inline-flex items-center gap-2 rounded-xl bg-teal px-4 py-2.5 text-xs sm:text-sm font-semibold text-surface hover:bg-teal-dark transition-colors shadow-xs"
+              >
+                <CalendarCheck2 className="h-4 w-4 text-gold" aria-hidden="true" />
+                <span>Book a Counselling Session</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Quick Navigation + Educational Services (2-col side-by-side on mobile) */}
+          <div className="md:col-span-2 lg:col-span-5 grid grid-cols-2 lg:grid-cols-5 gap-6 sm:gap-8">
+            <div className="lg:col-span-2">
+              <h3 className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.14em] text-surface">
+                <Compass className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
+                <span>Navigation</span>
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.path}>
+                    <Link
+                      to={link.path}
+                      className="group inline-flex items-center gap-1.5 text-surface/85 hover:text-gold transition-colors"
+                    >
+                      <ChevronRight
+                        className="h-3.5 w-3.5 text-teal-light group-hover:text-gold group-hover:translate-x-0.5 transition-all shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span>{link.label}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="lg:col-span-3">
+              <h3 className="flex items-center gap-2 font-heading text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-surface">
+                <GraduationCap className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
+                <span>Educational Services</span>
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-xs sm:text-sm">
+                {SERVICES.map((service) => {
+                  const ServiceIcon = SERVICE_ICONS[service.icon] || Compass;
+                  return (
+                    <li key={service.id}>
+                      <Link
+                        to={
+                          service.id === 'tnea-cutoff-guidance'
+                            ? '/cutoff-calculator'
+                            : service.id === 'scholarship-information' ||
+                                service.id === 'document-support'
+                              ? '/faqs'
+                              : '/colleges'
+                        }
+                        className="group inline-flex items-start sm:items-center gap-2 text-surface/85 hover:text-gold transition-colors"
+                      >
+                        <ServiceIcon
+                          className="h-3.5 w-3.5 text-gold/80 group-hover:text-gold shrink-0 mt-0.5 sm:mt-0 transition-colors"
+                          aria-hidden="true"
+                        />
+                        <span>{service.title}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+
+          {/* Confirmed Contact Details */}
+          <div className="lg:col-span-4">
+            <h3 className="flex items-center gap-2 font-heading text-xs font-bold uppercase tracking-[0.14em] text-surface">
+              <PhoneCall className="h-3.5 w-3.5 text-gold" aria-hidden="true" />
+              <span>Contact Information</span>
+            </h3>
+            <div className="mt-4 space-y-3 text-sm">
+              <div className="flex items-center gap-3 rounded-xl bg-navy-light/55 border border-surface/10 p-3">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/10 text-gold">
+                  <User className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
+                    Contact Person
+                  </span>
+                  <span className="font-semibold text-surface">
+                    {COMPANY_INFO.counsellor.displayName}
+                  </span>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl bg-navy-light/55 border border-surface/10 p-3 tabular-nums">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/10 text-gold mt-0.5">
+                  <Phone className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="space-y-1">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
+                    Phone Numbers
+                  </span>
+                  <a
+                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    className="block font-medium text-surface/95 hover:text-gold transition-colors"
+                  >
+                    {COMPANY_INFO.contacts.primaryPhone}
+                  </a>
+                  <a
+                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    className="block font-medium text-surface/95 hover:text-gold transition-colors"
+                  >
+                    {COMPANY_INFO.contacts.secondaryPhone}
+                  </a>
+                </div>
+              </div>
+
+              <a
+                href={COMPANY_INFO.contacts.emailHref}
+                className="flex items-center gap-3 rounded-xl bg-navy-light/55 border border-surface/10 p-3 hover:border-gold/40 group transition-colors"
+              >
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/10 text-gold">
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
+                    Official Email
+                  </span>
+                  <span className="block text-xs sm:text-sm font-medium text-surface/95 group-hover:text-gold transition-colors break-all sm:break-words">
+                    {COMPANY_INFO.contacts.email}
+                  </span>
+                </div>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <div className="mt-12 pt-6 border-t border-surface/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-footer-text">
+          <p>
+            © {currentYear} {COMPANY_INFO.name}. All rights reserved.
+          </p>
+          <p>
+            Estimated cutoffs and sample college profiles should always be verified against official notifications.
+          </p>
+        </div>
+      </div>
+    </footer>
+  );
+}

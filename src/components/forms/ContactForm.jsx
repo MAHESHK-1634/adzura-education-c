@@ -1,0 +1,333 @@
+import { useState } from 'react';
+import {
+  BookOpen,
+  CheckCircle2,
+  ChevronDown,
+  Info,
+  Mail,
+  MessageSquare,
+  Phone,
+  RotateCcw,
+  Send,
+  User,
+} from 'lucide-react';
+import { BOOKING_COURSE_OPTIONS } from '../../data/courses';
+import { validateContactForm } from '../../utils/validation';
+import { Button } from '../common/Button';
+
+const INITIAL_CONTACT = {
+  fullName: '',
+  mobileNumber: '',
+  email: '',
+  courseInterest: '',
+  message: '',
+};
+
+const QUICK_TOPICS = [
+  {
+    label: 'TNEA Cutoff Help',
+    text: 'I would like guidance on my Class 12 TNEA engineering cutoff and suitable branch options.',
+  },
+  {
+    label: 'College Shortlist',
+    text: 'Please help me compare and shortlist colleges based on my preferred course and location.',
+  },
+  {
+    label: 'Fees & Scholarships',
+    text: 'I have questions about college fee structures and applicable scholarship options.',
+  },
+];
+
+export function ContactForm({ defaultCourse = '' }) {
+  const [formData, setFormData] = useState({
+    ...INITIAL_CONTACT,
+    courseInterest: defaultCourse,
+  });
+  const [errors, setErrors] = useState({});
+  const [submittedRecord, setSubmittedRecord] = useState(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setFormData((prev) => ({ ...prev, [name]: value }));
+    if (errors[name]) {
+      setErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleQuickTopic = (topicText) => {
+    setFormData((prev) => ({
+      ...prev,
+      message: prev.message?.trim() ? `${prev.message.trim()}\n${topicText}` : topicText,
+    }));
+    if (errors.message) {
+      setErrors((prev) => ({ ...prev, message: '' }));
+    }
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const validationErrors = validateContactForm(formData);
+    if (Object.keys(validationErrors).length > 0) {
+      setErrors(validationErrors);
+      return;
+    }
+
+    setSubmittedRecord({ ...formData });
+    setErrors({});
+  };
+
+  const handleReset = () => {
+    setFormData(INITIAL_CONTACT);
+    setErrors({});
+    setSubmittedRecord(null);
+  };
+
+  const inputClass = (field, withIcon = true) =>
+    `w-full min-h-[46px] rounded-xl border bg-ivory/60 ${
+      withIcon ? 'pl-10 pr-4' : 'px-4'
+    } py-2.5 text-sm text-navy placeholder:text-slate-light focus:bg-surface focus:outline-none focus:ring-2 transition-colors ${
+      errors[field]
+        ? 'border-red-600 focus:ring-red-200'
+        : 'border-border focus:border-teal focus:ring-teal/20'
+    }`;
+
+  if (submittedRecord) {
+    return (
+      <div
+        className="rounded-3xl border border-teal/35 bg-surface p-6 sm:p-8 shadow-card"
+        role="status"
+        aria-live="polite"
+      >
+        <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-soft text-teal">
+          <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+        </div>
+        <h3 className="mt-4 text-2xl font-extrabold text-navy">
+          Enquiry Preview Recorded (Demo)
+        </h3>
+        <p className="mt-2 text-sm text-slate leading-relaxed">
+          Thank you, <strong className="text-navy">{submittedRecord.fullName}</strong>. This is a frontend demonstration preview—no data has been sent to a server. For immediate assistance, please call or email Adzura Educational Service directly.
+        </p>
+
+        <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-soft p-4 border border-border text-sm">
+          <div>
+            <dt className="text-slate">Mobile Number</dt>
+            <dd className="font-semibold text-navy tabular-nums">
+              {submittedRecord.mobileNumber}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-slate">Email</dt>
+            <dd className="font-semibold text-navy break-all">{submittedRecord.email}</dd>
+          </div>
+          <div>
+            <dt className="text-slate">Course Interest</dt>
+            <dd className="font-semibold text-navy">{submittedRecord.courseInterest}</dd>
+          </div>
+          <div>
+            <dt className="text-slate">Message</dt>
+            <dd className="font-medium text-navy">{submittedRecord.message}</dd>
+          </div>
+        </dl>
+
+        <div className="mt-6">
+          <Button variant="outline" size="lg" onClick={handleReset} className="w-full sm:w-auto">
+            <RotateCcw className="h-4 w-4 text-teal" aria-hidden="true" />
+            Send Another Message
+          </Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      noValidate
+      className="rounded-3xl border border-border border-t-4 border-t-teal bg-surface p-6 sm:p-8 shadow-card space-y-5"
+    >
+      <div className="flex items-start justify-between gap-4 pb-4 border-b border-border">
+        <div>
+          <h3 className="text-xl sm:text-2xl font-extrabold text-navy">
+            Send Us a Message
+          </h3>
+          <p className="mt-1 text-sm text-slate">
+            Share your academic question and preferred stream below.
+          </p>
+        </div>
+        <span className="hidden sm:inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-teal-soft text-teal">
+          <MessageSquare className="h-5 w-5" aria-hidden="true" />
+        </span>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <div>
+          <label htmlFor="contact-fullName" className="block text-xs font-bold uppercase tracking-wider text-navy">
+            Full Name <span className="text-red-600">*</span>
+          </label>
+          <div className="relative mt-1.5">
+            <User
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+              aria-hidden="true"
+            />
+            <input
+              id="contact-fullName"
+              name="fullName"
+              type="text"
+              value={formData.fullName}
+              onChange={handleChange}
+              placeholder="Enter your full name"
+              className={inputClass('fullName')}
+            />
+          </div>
+          {errors.fullName && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.fullName}</p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="contact-mobileNumber" className="block text-xs font-bold uppercase tracking-wider text-navy">
+            Mobile Number <span className="text-red-600">*</span>
+          </label>
+          <div className="relative mt-1.5">
+            <Phone
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+              aria-hidden="true"
+            />
+            <input
+              id="contact-mobileNumber"
+              name="mobileNumber"
+              type="tel"
+              inputMode="tel"
+              value={formData.mobileNumber}
+              onChange={handleChange}
+              placeholder="+91 9XXXXXXXXX"
+              className={inputClass('mobileNumber')}
+            />
+          </div>
+          {errors.mobileNumber && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.mobileNumber}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+        <div>
+          <label htmlFor="contact-email" className="block text-xs font-bold uppercase tracking-wider text-navy">
+            Email Address <span className="text-red-600">*</span>
+          </label>
+          <div className="relative mt-1.5">
+            <Mail
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+              aria-hidden="true"
+            />
+            <input
+              id="contact-email"
+              name="email"
+              type="email"
+              value={formData.email}
+              onChange={handleChange}
+              placeholder="student@example.com"
+              className={inputClass('email')}
+            />
+          </div>
+          {errors.email && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.email}</p>
+          )}
+        </div>
+
+        <div>
+          <label htmlFor="contact-courseInterest" className="block text-xs font-bold uppercase tracking-wider text-navy">
+            Course Interest <span className="text-red-600">*</span>
+          </label>
+          <div className="relative mt-1.5">
+            <BookOpen
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+              aria-hidden="true"
+            />
+            <select
+              id="contact-courseInterest"
+              name="courseInterest"
+              value={formData.courseInterest}
+              onChange={handleChange}
+              className={`${inputClass('courseInterest')} appearance-none pr-10 cursor-pointer`}
+            >
+              <option value="">Select a course stream</option>
+              {BOOKING_COURSE_OPTIONS.map((opt) => (
+                <option key={opt} value={opt}>
+                  {opt}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate"
+              aria-hidden="true"
+            />
+          </div>
+          {errors.courseInterest && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.courseInterest}</p>
+          )}
+        </div>
+      </div>
+
+      {/* Quick Topic Helpers */}
+      <div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <label htmlFor="contact-message" className="block text-xs font-bold uppercase tracking-wider text-navy">
+            Message <span className="text-red-600">*</span>
+          </label>
+          <span className="text-[11px] font-medium text-slate">Quick fill:</span>
+        </div>
+
+        <div className="mt-2 flex flex-wrap gap-1.5">
+          {QUICK_TOPICS.map((topic) => (
+            <button
+              key={topic.label}
+              type="button"
+              onClick={() => handleQuickTopic(topic.text)}
+              className="rounded-full border border-border bg-soft px-3 py-1 text-xs font-semibold text-navy hover:border-teal hover:bg-teal-soft hover:text-teal transition-colors cursor-pointer"
+            >
+              + {topic.label}
+            </button>
+          ))}
+        </div>
+
+        <textarea
+          id="contact-message"
+          name="message"
+          rows={4}
+          value={formData.message}
+          onChange={handleChange}
+          placeholder="Tell us about your Class 12 stream, questions, or colleges you want to compare..."
+          className={`mt-2.5 ${inputClass('message', false)}`}
+        />
+        {errors.message && (
+          <p className="mt-1.5 text-xs font-medium text-red-600">{errors.message}</p>
+        )}
+      </div>
+
+      <div className="flex items-start gap-2 rounded-xl bg-soft px-3.5 py-2.5 text-xs text-slate">
+        <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+        <span>
+          Frontend demonstration only: validates your details locally and shows a preview without sending data to a server.
+        </span>
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+        <Button type="submit" variant="primary" size="lg" className="w-full sm:w-auto">
+          <Send className="h-4 w-4" aria-hidden="true" />
+          Submit Enquiry
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          size="lg"
+          onClick={handleReset}
+          className="w-full sm:w-auto"
+        >
+          <RotateCcw className="h-4 w-4 text-teal" aria-hidden="true" />
+          Reset
+        </Button>
+      </div>
+    </form>
+  );
+}
