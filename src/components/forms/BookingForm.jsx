@@ -166,12 +166,10 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
               {bookingPreview.mobileNumber}
             </dd>
           </div>
-          {bookingPreview.email && (
-            <div>
-              <dt className="text-slate">Email Address</dt>
-              <dd className="font-semibold text-navy break-all">{bookingPreview.email}</dd>
-            </div>
-          )}
+          <div>
+            <dt className="text-slate">Email Address</dt>
+            <dd className="font-semibold text-navy break-all">{bookingPreview.email}</dd>
+          </div>
           <div>
             <dt className="text-slate">Current Qualification</dt>
             <dd className="font-semibold text-navy">{bookingPreview.currentQualification}</dd>
@@ -279,12 +277,13 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
 
         <div>
           <label htmlFor="booking-email" className="block text-sm font-semibold text-navy">
-            Email Address <span className="text-slate text-xs font-normal">(Optional)</span>
+            Email Address <span className="text-red-600">*</span>
           </label>
           <input
             id="booking-email"
             name="email"
             type="email"
+            required
             value={formData.email}
             onChange={handleChange}
             placeholder="student@example.com"

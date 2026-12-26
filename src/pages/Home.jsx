@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import {
   ArrowRight,
   BookOpenCheck,
@@ -8,9 +7,6 @@ import {
   Users,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { CounsellorProfile } from '../components/about/CounsellorProfile';
-import { CollegeCard } from '../components/colleges/CollegeCard';
-import { CollegeModal } from '../components/colleges/CollegeModal';
 import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { Reveal } from '../components/common/Reveal';
@@ -20,7 +16,6 @@ import { HeroSection } from '../components/home/HeroSection';
 import { ServiceCard } from '../components/home/ServiceCard';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../config/media';
 import { SERVICES } from '../data/services';
-import { useColleges } from '../hooks/useColleges';
 import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
@@ -48,10 +43,7 @@ export function Home() {
     canonicalPath: '/',
   });
 
-  const [previewCollege, setPreviewCollege] = useState(null);
-  const { colleges } = useColleges();
   const studyImageUrl = resolveMediaUrl(MEDIA_ASSETS.studyLibrary);
-  const featuredColleges = colleges.slice(0, 3);
 
   return (
     <>
@@ -229,49 +221,7 @@ export function Home() {
         </div>
       </section>
 
-      {/* 5. College Discovery Preview (#F1F5F9 Mist White) */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-soft border-b border-border">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-              <SectionHeading
-                eyebrow="College Discovery"
-                title="Explore Institutions Across Streams & Regions"
-                description="Browse institution profiles across Tamil Nadu, Karnataka, and Puducherry before narrowing your shortlist."
-              />
-              <Button to="/colleges" variant="primary" size="md">
-                Explore All Colleges
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </div>
-
-            {featuredColleges.length > 0 ? (
-              <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal-stagger">
-                {featuredColleges.map((college) => (
-                  <CollegeCard
-                    key={college.id}
-                    college={college}
-                    onQuickView={setPreviewCollege}
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="mt-10 rounded-3xl border border-border bg-surface p-8 text-center shadow-card">
-                <p className="font-heading text-base font-bold text-navy">
-                  College listings added via the Adzura Admin Portal will appear here automatically.
-                </p>
-                <div className="mt-4">
-                  <Button to="/book-counselling" variant="outline" size="md">
-                    Request Personalised College Shortlist
-                  </Button>
-                </div>
-              </div>
-            )}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 6. Cutoff Calculator Promotion (#172B4D Midnight Navy) */}
+      {/* 5. Cutoff Calculator Promotion (#172B4D Midnight Navy) */}
       <section className="py-14 sm:py-20 lg:py-24 bg-navy text-surface relative overflow-hidden">
         <div
           className="pointer-events-none absolute -top-20 -right-20 h-80 w-80 rounded-full bg-teal/20 blur-3xl"
@@ -357,32 +307,11 @@ export function Home() {
         </div>
       </section>
 
-      {/* 7. Counsellor Spotlight (#FFFFFF Pure White) */}
-      <section className="py-14 sm:py-20 lg:py-24 bg-surface">
-        <div className="mx-auto max-w-[1200px] px-4 sm:px-6 lg:px-8 space-y-8">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Meet Our Counsellor"
-              title="Guidance Led by Qualification and Personal Attention"
-              description="Connect directly with our counsellor for clear advice on courses, admission procedures, and college comparisons."
-            />
-            <div className="mt-8">
-              <CounsellorProfile />
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* 8. Final CTA */}
+      {/* 6. Final CTA */}
       <CTASection
         bgClass="bg-soft"
         primaryLabel="Book Counselling"
         secondaryLabel="Contact Adzura"
-      />
-
-      <CollegeModal
-        college={previewCollege}
-        onClose={() => setPreviewCollege(null)}
       />
     </>
   );

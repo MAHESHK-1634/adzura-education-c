@@ -3,14 +3,22 @@ import { Link, useLocation } from 'react-router-dom';
 import { CalendarCheck2, Menu } from 'lucide-react';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { NAV_LINKS } from '../../data/company';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { useScrollPosition } from '../../hooks/useScrollPosition';
+import { buildWhatsAppChatUrl } from '../../utils/whatsapp';
 import { Button } from '../common/Button';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 import { MobileNavbar } from './MobileNavbar';
 
 export function Navbar() {
   const isScrolled = useScrollPosition(24);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const companyInfo = useCompanyInfo();
+  const whatsappUrl = buildWhatsAppChatUrl(
+    companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone,
+    'Hello Adzura Educational Service, I would like guidance regarding college admissions.'
+  );
 
   const hasDarkHero = [
     '/',
@@ -97,8 +105,19 @@ export function Navbar() {
               })}
             </nav>
 
-            {/* Desktop Always-Yellow CTA */}
-            <div className="hidden xl:flex items-center shrink-0">
+            {/* Desktop WhatsApp + Always-Yellow CTA */}
+            <div className="hidden xl:flex items-center gap-2.5 shrink-0">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                title="Chat on WhatsApp"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs ring-1 ring-white/25 hover:bg-[#1EB958] hover:scale-105 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B942]"
+              >
+                <WhatsAppIcon className="h-5 w-5" />
+              </a>
+
               <Button
                 to="/book-counselling"
                 variant="gold"
@@ -111,7 +130,18 @@ export function Navbar() {
             </div>
 
             {/* Mobile / Tablet Controls */}
-            <div className="flex xl:hidden items-center gap-2.5 shrink-0">
+            <div className="flex xl:hidden items-center gap-2 shrink-0">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Chat on WhatsApp"
+                title="Chat on WhatsApp"
+                className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs ring-1 ring-white/25 hover:bg-[#1EB958] transition-all"
+              >
+                <WhatsAppIcon className="h-5 w-5 sm:h-4.5 sm:w-4.5" />
+              </a>
+
               <div className="hidden sm:block">
                 <Button
                   to="/book-counselling"

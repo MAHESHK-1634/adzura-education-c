@@ -16,7 +16,9 @@ export function validateBookingForm(values) {
     errors.mobileNumber = 'Enter a valid Indian mobile number (10 digits starting with 6–9).';
   }
 
-  if (values.email?.trim() && !EMAIL_REGEX.test(values.email.trim())) {
+  if (!values.email?.trim()) {
+    errors.email = 'Please enter an email address.';
+  } else if (!EMAIL_REGEX.test(values.email.trim())) {
     errors.email = 'Please enter a valid email address.';
   }
 

@@ -4,11 +4,17 @@ import { ArrowRight, ChevronRight, Mail, Phone, X } from 'lucide-react';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { NAV_LINKS } from '../../data/company';
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
+import { buildWhatsAppChatUrl } from '../../utils/whatsapp';
 import { Button } from '../common/Button';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 export function MobileNavbar({ isOpen, onClose }) {
   const location = useLocation();
   const companyInfo = useCompanyInfo();
+  const whatsappUrl = buildWhatsAppChatUrl(
+    companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone,
+    'Hello Adzura Educational Service, I would like guidance regarding college admissions.'
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -101,17 +107,31 @@ export function MobileNavbar({ isOpen, onClose }) {
         </nav>
 
         {/* Bottom Sticky Counselling CTA & Confirmed Contacts */}
-        <div className="border-t border-border bg-soft p-5 space-y-4">
-          <Button
-            to="/book-counselling"
-            variant="primary"
-            size="lg"
-            className="w-full"
-            onClick={onClose}
-          >
-            Book Counselling
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Button>
+        <div className="border-t border-border bg-soft p-5 space-y-3">
+          <div className="space-y-2.5">
+            <Button
+              to="/book-counselling"
+              variant="primary"
+              size="lg"
+              className="w-full"
+              onClick={onClose}
+            >
+              Book Counselling
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+
+            <Button
+              href={whatsappUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+              className="w-full !bg-[#15803D] !text-white hover:!bg-[#166534]"
+              onClick={onClose}
+            >
+              <WhatsAppIcon className="h-4.5 w-4.5" />
+              Chat on WhatsApp
+            </Button>
+          </div>
 
           <div className="space-y-2 text-xs text-slate">
             <p className="font-bold text-navy">{companyInfo.counsellor.displayName}</p>

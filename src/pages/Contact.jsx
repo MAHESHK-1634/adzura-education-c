@@ -189,8 +189,9 @@ export function Contact() {
                 <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-navy">
                   {companyInfo.name}
                 </h2>
-                <p className="mt-3 text-sm sm:text-base text-slate leading-relaxed">
-                  {companyInfo.description}
+                <p className="mt-3 font-tamil text-base sm:text-[17px] font-semibold text-slate leading-relaxed">
+                  {companyInfo.taglineTamil ||
+                    'நீங்க வந்த இடம் சரியான இடம் — இனிமேல் உங்கள் வளர்ச்சியை Adzura பார்த்துக்கும்.'}
                 </p>
               </div>
 

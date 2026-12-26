@@ -144,13 +144,14 @@ export function AdminBookingCreate() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-navy">
-              Email Address
+              Email Address *
             </label>
             <input
+              required
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="Optional"
+              placeholder="student@example.com"
               className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 focus:border-teal focus:outline-none"
             />
           </div>
