@@ -1,16 +1,8 @@
 import { ArrowUpRight, BookOpen, Eye, MapPin } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { resolveMediaUrl } from '../../config/media';
+import { STREAM_TO_BOOKING_COURSE } from '../../data/courses';
 import { Button } from '../common/Button';
-
-const STREAM_TO_BOOKING_COURSE = {
-  Engineering: 'Engineering',
-  'Medical and Nursing': 'Medical',
-  'Arts and Science': 'Arts and Science',
-  'MBA and Management': 'Management',
-  Polytechnic: 'Polytechnic',
-  Law: 'Law',
-};
 
 export function CollegeCard({ college, onQuickView, layout = 'grid' }) {
   const imageUrl = resolveMediaUrl(college.image);
@@ -122,9 +114,11 @@ export function CollegeCard({ college, onQuickView, layout = 'grid' }) {
           <Button
             to="/book-counselling"
             state={{
+              preferredCollege: college.name,
+              preferredDistrict: college.district,
               preferredCourse: bookingCourse,
               preferredState: college.state,
-              purpose: `Enquiry regarding ${college.stream} options similar to ${college.name}`,
+              purpose: `Admission enquiry regarding ${college.name} (${college.district}, ${college.state})`,
             }}
             variant="primary"
             size="sm"

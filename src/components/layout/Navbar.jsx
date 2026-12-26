@@ -64,9 +64,14 @@ export function Navbar() {
                 />
               </span>
               <div className="min-w-0 leading-none">
-                <span className="block truncate font-heading text-base sm:text-[18px] font-extrabold tracking-tight text-white">
-                  Adzura
-                </span>
+                <div className="flex items-center gap-1.5">
+                  <span className="truncate font-heading text-base sm:text-[18px] font-extrabold tracking-tight text-white">
+                    Adzura
+                  </span>
+                  <span className="shrink-0 rounded-full border border-[#F5B942]/45 bg-white/10 px-2 py-0.5 text-[9px] sm:text-[10px] font-bold tracking-wider text-[#F5B942] whitespace-nowrap">
+                    Since 2021
+                  </span>
+                </div>
                 <span className="mt-0.5 block truncate text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#F5B942]">
                   Educational Service
                 </span>
@@ -122,9 +127,12 @@ export function Navbar() {
                 to="/book-counselling"
                 variant="gold"
                 size="md"
-                className="rounded-full !bg-[#F5B942] !text-[#0F1F3D] hover:!bg-[#f7c55f] font-bold shadow-xs"
+                className="cta-book-pulse group rounded-full !bg-[#F5B942] !text-[#0F1F3D] hover:!bg-[#f7c55f] hover:scale-[1.03] font-bold shadow-xs"
               >
-                <CalendarCheck2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <CalendarCheck2
+                  className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                  aria-hidden="true"
+                />
                 <span>Book Counselling</span>
               </Button>
             </div>
@@ -147,9 +155,12 @@ export function Navbar() {
                   to="/book-counselling"
                   variant="gold"
                   size="sm"
-                  className="rounded-full !bg-[#F5B942] !text-[#0F1F3D] hover:!bg-[#f7c55f] font-bold"
+                  className="cta-book-pulse group rounded-full !bg-[#F5B942] !text-[#0F1F3D] hover:!bg-[#f7c55f] hover:scale-[1.03] font-bold"
                 >
-                  <CalendarCheck2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <CalendarCheck2
+                    className="h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110"
+                    aria-hidden="true"
+                  />
                   <span>Book Counselling</span>
                 </Button>
               </div>

@@ -63,9 +63,14 @@ export function MobileNavbar({ isOpen, onClose }) {
               />
             </span>
             <div className="leading-none">
-              <span className="block font-heading text-base font-extrabold text-navy">
-                Adzura
-              </span>
+              <div className="flex items-center gap-1.5">
+                <span className="font-heading text-base font-extrabold text-navy">
+                  Adzura
+                </span>
+                <span className="rounded-full border border-teal/25 bg-teal-soft px-2 py-0.5 text-[9px] font-bold tracking-wider text-teal whitespace-nowrap">
+                  Since 2021
+                </span>
+              </div>
               <span className="mt-0.5 block text-[10px] font-bold uppercase tracking-[0.14em] text-teal">
                 Educational Service
               </span>

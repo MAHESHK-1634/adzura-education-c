@@ -15,6 +15,8 @@ import {
   MapPinned,
   Phone,
   PhoneCall,
+  Scale,
+  Sprout,
   User,
   Wallet,
 } from 'lucide-react';
@@ -30,6 +32,8 @@ const SERVICE_ICONS = {
   ClipboardCheck,
   Award,
   MapPinned,
+  Sprout,
+  Scale,
   Wallet,
   FileCheck2,
 };
@@ -134,14 +138,7 @@ export function Footer() {
                   return (
                     <li key={service.id}>
                       <Link
-                        to={
-                          service.id === 'tnea-cutoff-guidance'
-                            ? '/cutoff-calculator'
-                            : service.id === 'scholarship-information' ||
-                                service.id === 'document-support'
-                              ? '/faqs'
-                              : '/colleges'
-                        }
+                        to={service.to || '/colleges'}
                         className="group inline-flex items-start sm:items-center gap-2 text-surface/85 hover:text-gold transition-colors"
                       >
                         <ServiceIcon

@@ -1,4 +1,4 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { ArrowRight, Home as HomeIcon, SearchX } from 'lucide-react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { Button } from '../components/common/Button';
@@ -82,6 +82,17 @@ function NotFoundPage() {
 export function AppRoutes() {
   const location = useLocation();
   const isAdminRoute = location.pathname.startsWith('/admin');
+  const initialNavigationRef = useRef(true);
+
+  useEffect(() => {
+    if (initialNavigationRef.current) {
+      initialNavigationRef.current = false;
+      return;
+    }
+    if (!isAdminRoute && typeof window !== 'undefined' && typeof window.fbq === 'function') {
+      window.fbq('track', 'PageView');
+    }
+  }, [location.pathname, isAdminRoute]);
 
   if (isAdminRoute) {
     return (

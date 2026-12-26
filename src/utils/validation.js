@@ -10,6 +10,10 @@ export function validateBookingForm(values) {
     errors.studentName = 'Student name must be at least 2 characters.';
   }
 
+  if (!values.nativeCity?.trim()) {
+    errors.nativeCity = 'Please enter your native city or town.';
+  }
+
   if (!values.mobileNumber?.trim()) {
     errors.mobileNumber = 'Please enter a valid 10-digit mobile number.';
   } else if (!PHONE_REGEX.test(values.mobileNumber.replace(/\s+/g, ''))) {
@@ -36,10 +40,6 @@ export function validateBookingForm(values) {
 
   if (!values.preferredDate?.trim()) {
     errors.preferredDate = 'Please select a preferred counselling date.';
-  }
-
-  if (!values.preferredTime?.trim()) {
-    errors.preferredTime = 'Please select a preferred time slot.';
   }
 
   if (!values.purpose?.trim()) {

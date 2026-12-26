@@ -39,7 +39,9 @@ export function AdminBookings() {
       if (!q) return true;
       return (
         b.studentName.toLowerCase().includes(q) ||
-        (b.parentName && b.parentName.toLowerCase().includes(q)) ||
+        (b.nativeCity && b.nativeCity.toLowerCase().includes(q)) ||
+        (b.preferredCollege && b.preferredCollege.toLowerCase().includes(q)) ||
+        (b.preferredDistrict && b.preferredDistrict.toLowerCase().includes(q)) ||
         b.mobileNumber.toLowerCase().includes(q)
       );
     });
@@ -57,28 +59,30 @@ export function AdminBookings() {
   const handleExportCsv = () => {
     const header = [
       'Student Name',
-      'Parent Name',
+      'Native City',
       'Mobile',
       'Email',
       'Qualification',
+      'Preferred College',
+      'College District',
       'Course',
       'State',
       'Date',
-      'Time',
       'Status',
       'Purpose',
     ];
     const rows = filteredBookings.map((b) =>
       [
         b.studentName,
-        b.parentName || '',
+        b.nativeCity || b.parentName || '',
         b.mobileNumber,
         b.email || '',
         b.currentQualification,
+        b.preferredCollege || '',
+        b.preferredDistrict || '',
         b.preferredCourse,
         b.preferredState,
         b.preferredDate,
-        b.preferredTime,
         b.status,
         b.purpose,
       ]
@@ -120,7 +124,7 @@ export function AdminBookings() {
         <AdminSearchInput
           value={search}
           onChange={setSearch}
-          placeholder="Search student, parent, or mobile..."
+          placeholder="Search student, city, college, or mobile..."
           ariaLabel="Search counselling bookings"
           className="md:col-span-4"
         />
@@ -187,8 +191,8 @@ export function AdminBookings() {
                       {booking.studentName}
                     </h2>
                     <p className="text-xs text-slate mt-0.5">
-                      {booking.parentName
-                        ? `Parent: ${booking.parentName}`
+                      {booking.nativeCity
+                        ? `Native: ${booking.nativeCity}`
                         : booking.currentQualification}
                     </p>
                   </div>
@@ -198,20 +202,24 @@ export function AdminBookings() {
                 <div className="grid grid-cols-2 gap-2 rounded-xl bg-soft p-3 text-xs">
                   <div>
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate">
-                      Course &amp; State
+                      Course &amp; District
                     </span>
                     <span className="font-bold text-teal">{booking.preferredCourse}</span>
-                    <span className="block text-[11px] text-slate">{booking.preferredState}</span>
+                    <span className="block text-[11px] text-slate truncate">
+                      {booking.preferredDistrict
+                        ? `${booking.preferredDistrict}, ${booking.preferredState}`
+                        : booking.preferredState}
+                    </span>
                   </div>
                   <div>
                     <span className="block text-[10px] font-bold uppercase tracking-wider text-slate">
-                      Preferred Slot
+                      Counselling Date
                     </span>
                     <span className="font-bold text-navy tabular-nums">
                       {booking.preferredDate}
                     </span>
                     <span className="block text-[11px] text-slate truncate">
-                      {booking.preferredTime}
+                      {booking.preferredCollege || booking.currentQualification}
                     </span>
                   </div>
                 </div>
@@ -241,9 +249,9 @@ export function AdminBookings() {
                 <thead>
                   <tr className="bg-gradient-to-r from-[#0F1F3D] to-[#17305C] text-[11px] font-bold uppercase tracking-wider text-[#E2E8F0]">
                     <th className="py-4 px-4 text-[#F5B942]">#</th>
-                    <th className="py-4 px-4">Student &amp; Parent</th>
-                    <th className="py-4 px-4">Course &amp; State</th>
-                    <th className="py-4 px-4">Preferred Slot</th>
+                    <th className="py-4 px-4">Student &amp; Native City</th>
+                    <th className="py-4 px-4">Course, College &amp; District</th>
+                    <th className="py-4 px-4">Counselling Date</th>
                     <th className="py-4 px-4">Status</th>
                     <th className="py-4 px-4 text-right">Details</th>
                   </tr>
@@ -263,7 +271,7 @@ export function AdminBookings() {
                           {booking.studentName}
                         </p>
                         <p className="text-xs text-slate mt-0.5">
-                          {booking.parentName ? `Parent: ${booking.parentName} • ` : ''}
+                          {booking.nativeCity ? `${booking.nativeCity} • ` : ''}
                           <span className="tabular-nums font-medium">{booking.mobileNumber}</span>
                         </p>
                       </td>
@@ -271,8 +279,11 @@ export function AdminBookings() {
                         <span className="inline-block rounded-full bg-teal-soft border border-[#CBE5E7] px-2.5 py-0.5 text-xs font-bold text-teal">
                           {booking.preferredCourse}
                         </span>
-                        <p className="text-xs text-slate mt-1">
-                          {booking.preferredState} • {booking.currentQualification}
+                        <p className="text-xs text-slate mt-1 truncate max-w-[240px]">
+                          {booking.preferredCollege ||
+                            (booking.preferredDistrict
+                              ? `${booking.preferredDistrict}, ${booking.preferredState}`
+                              : `${booking.preferredState} • ${booking.currentQualification}`)}
                         </p>
                       </td>
                       <td className="py-4 px-4">
@@ -280,7 +291,9 @@ export function AdminBookings() {
                           <Calendar className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
                           {booking.preferredDate}
                         </p>
-                        <p className="text-xs text-slate mt-0.5">{booking.preferredTime}</p>
+                        <p className="text-xs text-slate mt-0.5">
+                          {booking.preferredDistrict || booking.currentQualification}
+                        </p>
                       </td>
                       <td className="py-4 px-4" onClick={(e) => e.stopPropagation()}>
                         <AdminSelect

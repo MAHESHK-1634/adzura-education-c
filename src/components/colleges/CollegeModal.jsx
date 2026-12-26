@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowUpRight, CheckCircle2, MapPin, X } from 'lucide-react';
 import { resolveMediaUrl } from '../../config/media';
+import { STREAM_TO_BOOKING_COURSE } from '../../data/courses';
 import { Button } from '../common/Button';
 
 export function CollegeModal({ college, onClose }) {
@@ -131,8 +132,11 @@ export function CollegeModal({ college, onClose }) {
             <Button
               to="/book-counselling"
               state={{
+                preferredCollege: college.name,
+                preferredDistrict: college.district,
+                preferredCourse: STREAM_TO_BOOKING_COURSE[college.stream] || 'Other',
                 preferredState: college.state,
-                purpose: `Guidance regarding ${college.name}`,
+                purpose: `Admission guidance regarding ${college.name} (${college.district}, ${college.state})`,
               }}
               variant="primary"
               size="md"

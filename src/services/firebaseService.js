@@ -223,14 +223,15 @@ export async function submitCounsellingBooking(formValues) {
 
   const docRef = await addDoc(collection(firestore, 'bookings'), {
     studentName: formValues.studentName.trim(),
-    parentName: formValues.parentName?.trim() || '',
+    nativeCity: formValues.nativeCity?.trim() || '',
     mobileNumber: formValues.mobileNumber.trim(),
     email: formValues.email?.trim() || '',
     currentQualification: formValues.currentQualification,
+    preferredCollege: formValues.preferredCollege?.trim() || '',
+    preferredDistrict: formValues.preferredDistrict?.trim() || '',
     preferredCourse: formValues.preferredCourse,
     preferredState: formValues.preferredState,
     preferredDate: formValues.preferredDate,
-    preferredTime: formValues.preferredTime,
     purpose: formValues.purpose.trim(),
     consent: Boolean(formValues.consent),
     status: formValues.status || 'Pending',

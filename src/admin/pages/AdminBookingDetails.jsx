@@ -122,11 +122,11 @@ export function AdminBookingDetails() {
 
               <div className="rounded-xl bg-soft p-3.5 border border-border">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
-                  <User className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                  Parent / Guardian
+                  <MapPin className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                  Native City
                 </p>
                 <p className="mt-1 font-bold text-navy">
-                  {booking.parentName || 'Not provided'}
+                  {booking.nativeCity || booking.parentName || 'Not provided'}
                 </p>
               </div>
 
@@ -148,6 +148,16 @@ export function AdminBookingDetails() {
                 </p>
               </div>
 
+              <div className="rounded-xl bg-soft p-3.5 border border-border sm:col-span-2">
+                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
+                  <GraduationCap className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                  Preferred College
+                </p>
+                <p className="mt-1 font-bold text-navy">
+                  {booking.preferredCollege || 'Not specified'}
+                </p>
+              </div>
+
               <div className="rounded-xl bg-soft p-3.5 border border-border">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
                   <GraduationCap className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
@@ -161,26 +171,32 @@ export function AdminBookingDetails() {
               <div className="rounded-xl bg-soft p-3.5 border border-border">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
                   <MapPin className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                  Preferred State
+                  College District &amp; State
                 </p>
-                <p className="mt-1 font-bold text-navy">{booking.preferredState}</p>
+                <p className="mt-1 font-bold text-navy">
+                  {booking.preferredDistrict
+                    ? `${booking.preferredDistrict}, ${booking.preferredState}`
+                    : booking.preferredState}
+                </p>
               </div>
 
               <div className="rounded-xl bg-soft p-3.5 border border-border">
                 <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
                   <Calendar className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                  Preferred Date
+                  Preferred Counselling Date
                 </p>
                 <p className="mt-1 font-bold text-navy tabular-nums">{booking.preferredDate}</p>
               </div>
 
-              <div className="rounded-xl bg-soft p-3.5 border border-border">
-                <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
-                  <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                  Preferred Time Window
-                </p>
-                <p className="mt-1 font-bold text-navy">{booking.preferredTime}</p>
-              </div>
+              {booking.preferredTime && (
+                <div className="rounded-xl bg-soft p-3.5 border border-border">
+                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
+                    <Clock className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                    Preferred Time Window
+                  </p>
+                  <p className="mt-1 font-bold text-navy">{booking.preferredTime}</p>
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl border border-border bg-ivory p-4">

@@ -8,6 +8,8 @@ import {
   Compass,
   FileCheck2,
   MapPinned,
+  Scale,
+  Sprout,
   Wallet,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -19,6 +21,8 @@ const ICON_MAP = {
   ClipboardCheck,
   Award,
   MapPinned,
+  Sprout,
+  Scale,
   Wallet,
   FileCheck2,
 };

@@ -39,26 +39,22 @@ export function buildBookingWhatsAppNotification(formData) {
     '*New Counselling Request - Adzura Educational Service*',
     '',
     `*Student Name:* ${String(formData.studentName || '').trim()}`,
+    `*Native City:* ${String(formData.nativeCity || '').trim()}`,
+    `*Mobile:* ${String(formData.mobileNumber || '').trim()}`,
+    `*Email:* ${String(formData.email || '').trim()}`,
+    `*Qualification:* ${String(formData.currentQualification || '').trim()}`,
   ];
 
-  if (formData.parentName?.trim()) {
-    lines.push(`*Parent Name:* ${formData.parentName.trim()}`);
+  if (formData.preferredCollege?.trim()) {
+    lines.push(`*Preferred College:* ${formData.preferredCollege.trim()}`);
+  }
+  if (formData.preferredDistrict?.trim()) {
+    lines.push(`*College District:* ${formData.preferredDistrict.trim()}`);
   }
 
-  lines.push(`*Mobile:* ${String(formData.mobileNumber || '').trim()}`);
-
-  if (formData.email?.trim()) {
-    lines.push(`*Email:* ${formData.email.trim()}`);
-  }
-
-  lines.push(`*Qualification:* ${String(formData.currentQualification || '').trim()}`);
   lines.push(`*Preferred Course:* ${String(formData.preferredCourse || '').trim()}`);
   lines.push(`*Preferred State:* ${String(formData.preferredState || '').trim()}`);
-  lines.push(
-    `*Preferred Slot:* ${String(formData.preferredDate || '').trim()} (${String(
-      formData.preferredTime || ''
-    ).trim()})`
-  );
+  lines.push(`*Counselling Date:* ${String(formData.preferredDate || '').trim()}`);
   lines.push('*Purpose:*');
   lines.push(String(formData.purpose || '').trim());
 

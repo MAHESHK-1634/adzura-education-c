@@ -11,7 +11,8 @@ export function CutoffCalculator() {
   useDocumentMeta({
     title: 'Cutoff & Percentage Calculator',
     description:
-      'Estimate your TNEA Engineering cutoff, Paramedical cutoff, and Arts & Science core percentage using your Class 12 marks.',
+      'Estimate your TNEA Engineering cutoff, Paramedical cutoff, Arts & Science percentage, Agriculture cutoff, and 5-year Law admission percentage using your Class 12 marks.',
+    canonicalPath: '/cutoff-calculator',
   });
 
   return (
@@ -31,7 +32,7 @@ export function CutoffCalculator() {
             </h1>
 
             <p className="mt-4 mx-auto max-w-2xl text-[15px] sm:text-lg text-[#E2E8EE] leading-relaxed">
-              Estimate your TNEA Engineering cutoff, Paramedical cutoff, and Arts &amp; Science percentage using your Class 12 subject marks.
+              Estimate your Engineering, Paramedical, Arts &amp; Science, Agriculture, and Law cutoffs or percentages using your Class 12 marks.
             </p>
 
             <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3">

@@ -1,6 +1,21 @@
-import { useState } from 'react';
-import { CalendarCheck2, CheckCircle2, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
-import { BOOKING_COURSE_OPTIONS, STATES } from '../../data/courses';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Building2,
+  CalendarCheck2,
+  CheckCircle2,
+  ExternalLink,
+  MapPin,
+  MessageCircle,
+  RotateCcw,
+  Sparkles,
+  X,
+} from 'lucide-react';
+import {
+  BOOKING_COURSE_OPTIONS,
+  STATES,
+  STREAM_TO_BOOKING_COURSE,
+} from '../../data/courses';
+import { useColleges } from '../../hooks/useColleges';
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { submitCounsellingBooking } from '../../services/firebaseService';
 import { validateBookingForm } from '../../utils/validation';
@@ -13,14 +28,15 @@ import { Button } from '../common/Button';
 
 const INITIAL_BOOKING = {
   studentName: '',
-  parentName: '',
+  nativeCity: '',
   mobileNumber: '',
   email: '',
   currentQualification: '',
+  preferredCollege: '',
+  preferredDistrict: '',
   preferredCourse: '',
   preferredState: '',
   preferredDate: '',
-  preferredTime: '',
   purpose: '',
   consent: false,
 };
@@ -33,25 +49,76 @@ const QUALIFICATION_OPTIONS = [
   'Parent / Guardian Enquiring',
 ];
 
-const TIME_PREFERENCES = [
-  'Morning Preference (10:00 AM – 12:30 PM)',
-  'Afternoon Preference (2:00 PM – 4:30 PM)',
-  'Evening Preference (5:00 PM – 7:00 PM)',
-];
-
-export function BookingForm({ initialCourse = '', initialState = '', initialPurpose = '' }) {
+export function BookingForm({
+  initialCollege = '',
+  initialDistrict = '',
+  initialCourse = '',
+  initialState = '',
+  initialPurpose = '',
+}) {
   const companyInfo = useCompanyInfo();
+  const { colleges } = useColleges();
+  const collegeBoxRef = useRef(null);
+
   const [formData, setFormData] = useState({
     ...INITIAL_BOOKING,
+    preferredCollege: initialCollege,
+    preferredDistrict: initialDistrict,
     preferredCourse: initialCourse,
     preferredState: initialState,
     purpose: initialPurpose,
   });
+  const [collegeDropdownOpen, setCollegeDropdownOpen] = useState(false);
+  const [autoFilledCollegeName, setAutoFilledCollegeName] = useState(initialCollege);
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [bookingPreview, setBookingPreview] = useState(null);
   const [whatsAppNotice, setWhatsAppNotice] = useState(null);
+
+  useEffect(() => {
+    const handleOutsideClick = (event) => {
+      if (collegeBoxRef.current && !collegeBoxRef.current.contains(event.target)) {
+        setCollegeDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
+
+  const matchingColleges = useMemo(() => {
+    const term = formData.preferredCollege.trim().toLowerCase();
+    if (!term) return colleges.slice(0, 8);
+    return colleges
+      .filter(
+        (college) =>
+          college.name.toLowerCase().includes(term) ||
+          college.district?.toLowerCase().includes(term) ||
+          college.stream?.toLowerCase().includes(term)
+      )
+      .slice(0, 10);
+  }, [colleges, formData.preferredCollege]);
+
+  const applySelectedCollege = (college) => {
+    const mappedCourse = STREAM_TO_BOOKING_COURSE[college.stream] || 'Other';
+    setFormData((prev) => ({
+      ...prev,
+      preferredCollege: college.name,
+      preferredDistrict: college.district || prev.preferredDistrict,
+      preferredState: college.state || prev.preferredState,
+      preferredCourse: mappedCourse,
+      purpose: prev.purpose.trim()
+        ? prev.purpose
+        : `Admission enquiry for ${college.name} (${college.district || college.state})`,
+    }));
+    setAutoFilledCollegeName(college.name);
+    setCollegeDropdownOpen(false);
+    setErrors((prev) => ({
+      ...prev,
+      preferredCourse: '',
+      preferredState: '',
+    }));
+  };
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -59,9 +126,30 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
       ...prev,
       [name]: type === 'checkbox' ? checked : value,
     }));
+    if (name === 'preferredCollege') {
+      const exactMatch = colleges.find(
+        (c) => c.name.toLowerCase() === value.trim().toLowerCase()
+      );
+      if (exactMatch) {
+        applySelectedCollege(exactMatch);
+        return;
+      }
+      setAutoFilledCollegeName('');
+      setCollegeDropdownOpen(true);
+    }
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }));
     }
+  };
+
+  const handleClearCollege = () => {
+    setFormData((prev) => ({
+      ...prev,
+      preferredCollege: '',
+      preferredDistrict: '',
+    }));
+    setAutoFilledCollegeName('');
+    setCollegeDropdownOpen(false);
   };
 
   const handleSubmit = async (e) => {
@@ -102,6 +190,8 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
 
   const handleReset = () => {
     setFormData(INITIAL_BOOKING);
+    setAutoFilledCollegeName('');
+    setCollegeDropdownOpen(false);
     setErrors({});
     setSubmitError('');
     setBookingPreview(null);
@@ -154,12 +244,10 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
             <dt className="text-slate">Student Name</dt>
             <dd className="font-semibold text-navy">{bookingPreview.studentName}</dd>
           </div>
-          {bookingPreview.parentName && (
-            <div>
-              <dt className="text-slate">Parent Name</dt>
-              <dd className="font-semibold text-navy">{bookingPreview.parentName}</dd>
-            </div>
-          )}
+          <div>
+            <dt className="text-slate">Native City</dt>
+            <dd className="font-semibold text-navy">{bookingPreview.nativeCity}</dd>
+          </div>
           <div>
             <dt className="text-slate">Mobile Number</dt>
             <dd className="font-semibold text-navy tabular-nums">
@@ -175,18 +263,30 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
             <dd className="font-semibold text-navy">{bookingPreview.currentQualification}</dd>
           </div>
           <div>
+            <dt className="text-slate">Preferred Counselling Date</dt>
+            <dd className="font-semibold text-navy tabular-nums">
+              {bookingPreview.preferredDate}
+            </dd>
+          </div>
+          {bookingPreview.preferredCollege && (
+            <div className="sm:col-span-2">
+              <dt className="text-slate">Preferred College</dt>
+              <dd className="font-semibold text-navy">{bookingPreview.preferredCollege}</dd>
+            </div>
+          )}
+          <div>
             <dt className="text-slate">Preferred Course &amp; State</dt>
             <dd className="font-semibold text-navy">
               {bookingPreview.preferredCourse} • {bookingPreview.preferredState}
             </dd>
           </div>
-          <div>
-            <dt className="text-slate">Preferred Date &amp; Time</dt>
-            <dd className="font-semibold text-navy">
-              {bookingPreview.preferredDate} ({bookingPreview.preferredTime})
-            </dd>
-          </div>
-          <div>
+          {bookingPreview.preferredDistrict && (
+            <div>
+              <dt className="text-slate">College District</dt>
+              <dd className="font-semibold text-navy">{bookingPreview.preferredDistrict}</dd>
+            </div>
+          )}
+          <div className="sm:col-span-2">
             <dt className="text-slate">Purpose of Counselling</dt>
             <dd className="font-medium text-navy">{bookingPreview.purpose}</dd>
           </div>
@@ -221,7 +321,6 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
       noValidate
       className="rounded-3xl border border-border bg-surface p-5 sm:p-8 lg:p-10 shadow-card space-y-6"
     >
-
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="booking-studentName" className="block text-sm font-semibold text-navy">
@@ -242,18 +341,21 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
         </div>
 
         <div>
-          <label htmlFor="booking-parentName" className="block text-sm font-semibold text-navy">
-            Parent Name <span className="text-slate text-xs font-normal">(Optional)</span>
+          <label htmlFor="booking-nativeCity" className="block text-sm font-semibold text-navy">
+            Native City <span className="text-red-600">*</span>
           </label>
           <input
-            id="booking-parentName"
-            name="parentName"
+            id="booking-nativeCity"
+            name="nativeCity"
             type="text"
-            value={formData.parentName}
+            value={formData.nativeCity}
             onChange={handleChange}
-            placeholder="Enter parent or guardian name"
-            className={inputClass('parentName')}
+            placeholder="Enter your native city or town"
+            className={inputClass('nativeCity')}
           />
+          {errors.nativeCity && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.nativeCity}</p>
+          )}
         </div>
 
         <div>
@@ -295,7 +397,10 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
         </div>
 
         <div>
-          <label htmlFor="booking-currentQualification" className="block text-sm font-semibold text-navy">
+          <label
+            htmlFor="booking-currentQualification"
+            className="block text-sm font-semibold text-navy"
+          >
             Current Qualification <span className="text-red-600">*</span>
           </label>
           <select
@@ -313,31 +418,125 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
             ))}
           </select>
           {errors.currentQualification && (
-            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.currentQualification}</p>
+            <p className="mt-1.5 text-xs font-medium text-red-600">
+              {errors.currentQualification}
+            </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="booking-preferredCourse" className="block text-sm font-semibold text-navy">
-            Preferred Course <span className="text-red-600">*</span>
+          <label htmlFor="booking-preferredDate" className="block text-sm font-semibold text-navy">
+            Preferred Counselling Date <span className="text-red-600">*</span>
           </label>
-          <select
-            id="booking-preferredCourse"
-            name="preferredCourse"
-            value={formData.preferredCourse}
+          <input
+            id="booking-preferredDate"
+            name="preferredDate"
+            type="date"
+            value={formData.preferredDate}
             onChange={handleChange}
-            className={inputClass('preferredCourse')}
-          >
-            <option value="">Select preferred course</option>
-            {BOOKING_COURSE_OPTIONS.map((course) => (
-              <option key={course} value={course}>
-                {course}
-              </option>
-            ))}
-          </select>
-          {errors.preferredCourse && (
-            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.preferredCourse}</p>
+            className={inputClass('preferredDate')}
+          />
+          {errors.preferredDate && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.preferredDate}</p>
           )}
+        </div>
+
+        {/* Preferred College Text Field with Auto-Fill Suggestions */}
+        <div ref={collegeBoxRef} className="sm:col-span-2 relative">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="booking-preferredCollege"
+              className="block text-sm font-semibold text-navy"
+            >
+              Preferred College{' '}
+              <span className="text-slate text-xs font-normal">
+                (Search to auto-fill district &amp; stream, or type any college)
+              </span>
+            </label>
+            {autoFilledCollegeName && (
+              <span className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-2.5 py-0.5 text-[11px] font-bold text-teal">
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                Auto-filled details
+              </span>
+            )}
+          </div>
+
+          <div className="relative mt-1.5">
+            <Building2
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+              aria-hidden="true"
+            />
+            <input
+              id="booking-preferredCollege"
+              name="preferredCollege"
+              type="text"
+              autoComplete="off"
+              value={formData.preferredCollege}
+              onFocus={() => {
+                if (colleges.length > 0) setCollegeDropdownOpen(true);
+              }}
+              onChange={handleChange}
+              placeholder="Type or select a college name..."
+              className="w-full min-h-[46px] rounded-xl border border-border bg-surface pl-10 pr-10 py-2.5 text-sm sm:text-base text-navy placeholder:text-slate-light focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
+            />
+            {formData.preferredCollege && (
+              <button
+                type="button"
+                onClick={handleClearCollege}
+                aria-label="Clear preferred college"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate hover:bg-soft hover:text-navy cursor-pointer"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {collegeDropdownOpen && matchingColleges.length > 0 && (
+            <ul
+              role="listbox"
+              aria-label="Matching colleges"
+              className="absolute z-30 mt-1.5 max-h-60 w-full overflow-y-auto rounded-2xl border border-border bg-surface p-1.5 shadow-xl"
+            >
+              {matchingColleges.map((college) => (
+                <li key={college.id || college.slug}>
+                  <button
+                    type="button"
+                    onClick={() => applySelectedCollege(college)}
+                    className="w-full rounded-xl px-3.5 py-2.5 text-left hover:bg-teal-soft transition-colors cursor-pointer"
+                  >
+                    <p className="text-sm font-bold text-navy line-clamp-1">{college.name}</p>
+                    <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate">
+                      <MapPin className="h-3 w-3 text-teal shrink-0" aria-hidden="true" />
+                      <span>
+                        {college.district}, {college.state}
+                      </span>
+                      <span className="text-border">•</span>
+                      <span className="font-semibold text-teal">{college.stream}</span>
+                    </p>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {/* Auto-Filled / Editable College Details Below */}
+        <div>
+          <label
+            htmlFor="booking-preferredDistrict"
+            className="block text-sm font-semibold text-navy"
+          >
+            College District
+          </label>
+          <input
+            id="booking-preferredDistrict"
+            name="preferredDistrict"
+            type="text"
+            value={formData.preferredDistrict}
+            onChange={handleChange}
+            placeholder="Auto-filled or enter district"
+            className={inputClass('preferredDistrict')}
+          />
         </div>
 
         <div>
@@ -364,43 +563,29 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           )}
         </div>
 
-        <div>
-          <label htmlFor="booking-preferredDate" className="block text-sm font-semibold text-navy">
-            Preferred Counselling Date <span className="text-red-600">*</span>
-          </label>
-          <input
-            id="booking-preferredDate"
-            name="preferredDate"
-            type="date"
-            value={formData.preferredDate}
-            onChange={handleChange}
-            className={inputClass('preferredDate')}
-          />
-          {errors.preferredDate && (
-            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.preferredDate}</p>
-          )}
-        </div>
-
         <div className="sm:col-span-2">
-          <label htmlFor="booking-preferredTime" className="block text-sm font-semibold text-navy">
-            Preferred Time <span className="text-red-600">*</span>
+          <label
+            htmlFor="booking-preferredCourse"
+            className="block text-sm font-semibold text-navy"
+          >
+            Preferred Course <span className="text-red-600">*</span>
           </label>
           <select
-            id="booking-preferredTime"
-            name="preferredTime"
-            value={formData.preferredTime}
+            id="booking-preferredCourse"
+            name="preferredCourse"
+            value={formData.preferredCourse}
             onChange={handleChange}
-            className={inputClass('preferredTime')}
+            className={inputClass('preferredCourse')}
           >
-            <option value="">Select preferred time window</option>
-            {TIME_PREFERENCES.map((slot) => (
-              <option key={slot} value={slot}>
-                {slot}
+            <option value="">Select preferred course</option>
+            {BOOKING_COURSE_OPTIONS.map((course) => (
+              <option key={course} value={course}>
+                {course}
               </option>
             ))}
           </select>
-          {errors.preferredTime && (
-            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.preferredTime}</p>
+          {errors.preferredCourse && (
+            <p className="mt-1.5 text-xs font-medium text-red-600">{errors.preferredCourse}</p>
           )}
         </div>
       </div>
@@ -415,7 +600,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           rows={3}
           value={formData.purpose}
           onChange={handleChange}
-          placeholder="Example: Understand TNEA engineering cutoff options, compare nursing colleges, or clarify admission documents..."
+          placeholder="Example: Understand cutoff options, compare colleges, or clarify admission documents..."
           className={inputClass('purpose')}
         />
         {errors.purpose && (

@@ -119,7 +119,7 @@ export function Home() {
               <SectionHeading
                 eyebrow="Our Services"
                 title="Comprehensive Support Across Every Admission Step"
-                description="Six focused consultancy services designed to help students and parents move from Class 12 marks to confident enrolment."
+                description="Guidance across Engineering, Medical, Paramedical, Agriculture, Arts & Science, Management, Polytechnic, Law, and Architecture admissions."
               />
               <Button to="/book-counselling" variant="outline" size="md">
                 Request Guidance

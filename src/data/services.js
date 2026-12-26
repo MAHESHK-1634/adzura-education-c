@@ -1,9 +1,9 @@
 export const SERVICES = [
   {
     id: 'tnea-cutoff-guidance',
-    title: 'TNEA Cutoff Guidance',
+    title: 'Cutoff & Eligibility Guidance',
     description:
-      'Calculate and understand your Class 12 engineering cutoff score and how subject marks contribute to counselling preparation.',
+      'Estimate and interpret Class 12 scores across Engineering (TNEA), Paramedical, Agriculture (TNAU), Arts & Science, and 5-year Law.',
     icon: 'Calculator',
     accent: 'navy',
     featured: true,
@@ -12,9 +12,9 @@ export const SERVICES = [
   },
   {
     id: 'course-selection',
-    title: 'Course Selection',
+    title: 'Course & Stream Selection',
     description:
-      'Compare degree streams across Engineering, Medical, Nursing, Arts & Science, Management, Polytechnic, and Law.',
+      'Compare Engineering, Medical, Paramedical, Agriculture, Nursing, Arts & Science, Management, Polytechnic, Law, and Architecture options.',
     icon: 'Compass',
     accent: 'teal',
     to: '/colleges',
@@ -32,9 +32,9 @@ export const SERVICES = [
   },
   {
     id: 'admission-guidance',
-    title: 'Admission Guidance',
+    title: 'Admission & Choice Filling',
     description:
-      'Step-by-step clarity on application timelines, counselling procedures, and institution-level admission steps.',
+      'Step-by-step clarity on application timelines, counselling rounds, choice ordering, and institution admission procedures.',
     icon: 'ClipboardCheck',
     accent: 'navy',
     to: '/book-counselling',
@@ -59,6 +59,26 @@ export const SERVICES = [
     accent: 'gold',
     to: '/book-counselling',
     ctaLabel: 'Plan a Visit',
+  },
+  {
+    id: 'agriculture-allied-guidance',
+    title: 'Agriculture & Allied Guidance',
+    description:
+      'Explore B.Sc. Agriculture, Horticulture, and Agricultural Engineering pathways along with TNAU cutoff preparation.',
+    icon: 'Sprout',
+    accent: 'teal',
+    to: '/cutoff-calculator',
+    ctaLabel: 'Calculate Agri Cutoff',
+  },
+  {
+    id: 'paramedical-law-guidance',
+    title: 'Paramedical & Law Admissions',
+    description:
+      'Clarify Allied Health, Pharmacy, Nursing, and 5-year Integrated LL.B. eligibility rules and application steps.',
+    icon: 'Scale',
+    accent: 'navy',
+    to: '/book-counselling',
+    ctaLabel: 'Book Session',
   },
   {
     id: 'fee-structure-guidance',

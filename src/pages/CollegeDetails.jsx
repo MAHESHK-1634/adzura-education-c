@@ -8,6 +8,7 @@ import { LoadingState } from '../components/common/LoadingState';
 import { Reveal } from '../components/common/Reveal';
 import { resolveMediaUrl } from '../config/media';
 import { buildCanonicalUrl } from '../config/seo';
+import { STREAM_TO_BOOKING_COURSE } from '../data/courses';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { fetchCollegeBySlug } from '../services/firebaseService';
 
@@ -209,14 +210,17 @@ export function CollegeDetails() {
                   <Button
                     to="/book-counselling"
                     state={{
+                      preferredCollege: college.name,
+                      preferredDistrict: college.district,
+                      preferredCourse: STREAM_TO_BOOKING_COURSE[college.stream] || 'Other',
                       preferredState: college.state,
-                      purpose: `Guidance regarding ${college.name}`,
+                      purpose: `Admission guidance regarding ${college.name} (${college.district}, ${college.state})`,
                     }}
                     variant="primary"
                     size="lg"
                     className="w-full sm:w-auto"
                   >
-                    Enquire About This Stream
+                    Enquire About This College
                   </Button>
                   <Button to="/cutoff-calculator" variant="outline" size="lg" className="w-full sm:w-auto">
                     Calculate TNEA Cutoff

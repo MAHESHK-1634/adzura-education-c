@@ -9,10 +9,13 @@ import {
 } from 'lucide-react';
 import { useColleges } from '../../hooks/useColleges';
 import {
+  calculateAgricultureCutoff,
   calculateArtsSciencePercentage,
+  calculateLawPercentage,
   calculateParamedicalCutoff,
   calculateTneaEngineeringCutoff,
   validateSubjectMark,
+  validateTotalMarks,
 } from '../../utils/cutoff';
 import { Button } from '../common/Button';
 import { CollegeCard } from '../colleges/CollegeCard';
@@ -22,6 +25,8 @@ const TABS = [
   { id: 'engineering', label: 'Engineering' },
   { id: 'paramedical', label: 'Paramedical' },
   { id: 'arts-science', label: 'Arts & Science' },
+  { id: 'agriculture', label: 'Agriculture' },
+  { id: 'law', label: 'Law' },
 ];
 
 function MarkInputCard({ id, label, badge, value, onChange, error, placeholder = '0 – 100' }) {
@@ -75,6 +80,20 @@ export function CutoffCalculator() {
 
   // Arts & Science state (4 core subjects, excluding Tamil and English)
   const [artsMarks, setArtsMarks] = useState(['', '', '', '']);
+
+  // Agriculture state (TNAU: Bio-Maths or Pure Science)
+  const [agriStream, setAgriStream] = useState('biomaths');
+  const [agriMarks, setAgriMarks] = useState({
+    maths: '',
+    biology: '',
+    botany: '',
+    zoology: '',
+    physics: '',
+    chemistry: '',
+  });
+
+  // Law state (TNDALU 5-year Integrated LL.B.: total marks / board max marks * 100)
+  const [lawMarks, setLawMarks] = useState({ obtained: '', maxTotal: '600' });
 
   // Engineering calculations & validation
   const engErrors = useMemo(
@@ -162,6 +181,65 @@ export function CutoffCalculator() {
     [colleges]
   );
 
+  // Agriculture calculations & validation
+  const agriErrors = useMemo(
+    () => ({
+      maths:
+        agriStream === 'purescience' || agriMarks.maths === ''
+          ? ''
+          : validateSubjectMark(agriMarks.maths, 'Mathematics'),
+      biology:
+        agriStream === 'purescience' || agriMarks.biology === ''
+          ? ''
+          : validateSubjectMark(agriMarks.biology, 'Biology'),
+      botany:
+        agriStream === 'biomaths' || agriMarks.botany === ''
+          ? ''
+          : validateSubjectMark(agriMarks.botany, 'Botany'),
+      zoology:
+        agriStream === 'biomaths' || agriMarks.zoology === ''
+          ? ''
+          : validateSubjectMark(agriMarks.zoology, 'Zoology'),
+      physics: agriMarks.physics === '' ? '' : validateSubjectMark(agriMarks.physics, 'Physics'),
+      chemistry:
+        agriMarks.chemistry === '' ? '' : validateSubjectMark(agriMarks.chemistry, 'Chemistry'),
+    }),
+    [agriMarks, agriStream]
+  );
+
+  const agriResult = useMemo(
+    () =>
+      calculateAgricultureCutoff({
+        stream: agriStream,
+        ...agriMarks,
+      }),
+    [agriMarks, agriStream]
+  );
+
+  const agriColleges = useMemo(
+    () =>
+      colleges.filter((college) =>
+        (college.courses || []).some((course) => /agri/i.test(course))
+      ),
+    [colleges]
+  );
+
+  // Law calculations & validation
+  const lawErrors = useMemo(
+    () => validateTotalMarks(lawMarks.obtained, lawMarks.maxTotal),
+    [lawMarks]
+  );
+
+  const lawResult = useMemo(
+    () => calculateLawPercentage(lawMarks.obtained, lawMarks.maxTotal),
+    [lawMarks]
+  );
+
+  const lawColleges = useMemo(
+    () => colleges.filter((college) => college.stream === 'Law'),
+    [colleges]
+  );
+
   // Active tab summary values for Result Panel
   const resultConfig = useMemo(() => {
     if (activeTab === 'engineering') {
@@ -209,30 +287,93 @@ export function CutoffCalculator() {
       };
     }
 
-    const pct = artsResult ? Math.min(artsResult.percentage, 100) : 0;
+    if (activeTab === 'arts-science') {
+      const pct = artsResult ? Math.min(artsResult.percentage, 100) : 0;
+      return {
+        badge: 'Estimated Arts & Science Percentage',
+        maxLabel: 'Core 4 Subjects',
+        displayValue: artsResult ? `${artsResult.percentage}%` : '—',
+        suffix: 'Estimate',
+        meterPct: pct,
+        breakdown: [
+          { label: 'Core Total', value: artsResult ? `${artsResult.total} / 400` : '—' },
+          { label: 'Subjects', value: '4 Core' },
+          { label: 'Languages', value: 'Excluded' },
+        ],
+        disclaimer:
+          "This calculator provides an estimated Arts & Science Percentage (excluding Tamil and English). Arts colleges may use their own selection rules—always check the current year's official prospectus.",
+      };
+    }
+
+    if (activeTab === 'agriculture') {
+      const pct = agriResult ? Math.min((agriResult.cutoff / 200) * 100, 100) : 0;
+      return {
+        badge: 'Estimated Agriculture Cutoff',
+        maxLabel: 'Out of 200',
+        displayValue: agriResult ? `${agriResult.cutoff}` : '—',
+        suffix: '/ 200',
+        meterPct: pct,
+        breakdown: [
+          {
+            label: agriStream === 'purescience' ? 'Bot / 2 + Zoo / 2' : 'Maths / 2 + Bio / 2',
+            value: agriResult
+              ? `${agriResult.firstHalf} + ${agriResult.fourthHalf}`
+              : '—',
+          },
+          { label: 'Physics / 2', value: agriResult ? agriResult.physicsHalf : '—' },
+          { label: 'Chem / 2', value: agriResult ? agriResult.chemistryHalf : '—' },
+        ],
+        disclaimer:
+          "This calculator provides an estimated Agriculture cutoff out of 200 based on 4-subject scaling. Subject eligibility and board mark normalization depend on the current year's official TNAU prospectus.",
+      };
+    }
+
+    const pct = lawResult ? Math.min(lawResult.percentage, 100) : 0;
     return {
-      badge: 'Estimated Arts & Science Percentage',
-      maxLabel: 'Core 4 Subjects',
-      displayValue: artsResult ? `${artsResult.percentage}%` : '—',
+      badge: 'Estimated Law Percentage',
+      maxLabel: `Out of ${lawMarks.maxTotal || 600}`,
+      displayValue: lawResult ? `${lawResult.percentage}%` : '—',
       suffix: 'Estimate',
       meterPct: pct,
       breakdown: [
-        { label: 'Core Total', value: artsResult ? `${artsResult.total} / 400` : '—' },
-        { label: 'Subjects', value: '4 Core' },
-        { label: 'Languages', value: 'Excluded' },
+        { label: 'Secured', value: lawResult ? lawResult.obtained : '—' },
+        { label: 'Max Total', value: lawResult ? lawResult.maxTotal : lawMarks.maxTotal || '—' },
+        { label: 'Subjects', value: 'All Included' },
       ],
       disclaimer:
-        "This calculator provides an estimated Arts & Science Percentage (excluding Tamil and English). Arts colleges may use their own selection rules—always check the current year's official prospectus.",
+        "This calculator provides an estimated 5-year integrated Law admission percentage across all Class 12 subjects. Specific LL.B. courses and category cutoffs depend on the current official TNDALU prospectus.",
     };
-  }, [activeTab, engCutoff, engMarks, paraResult, useSplitBiology, artsResult]);
+  }, [
+    activeTab,
+    engCutoff,
+    engMarks,
+    paraResult,
+    useSplitBiology,
+    artsResult,
+    agriResult,
+    agriStream,
+    lawResult,
+    lawMarks.maxTotal,
+  ]);
 
   const handleResetActive = () => {
     if (activeTab === 'engineering') {
       setEngMarks({ maths: '', physics: '', chemistry: '' });
     } else if (activeTab === 'paramedical') {
       setParaMarks({ biology: '', botany: '', zoology: '', physics: '', chemistry: '' });
-    } else {
+    } else if (activeTab === 'arts-science') {
       setArtsMarks(['', '', '', '']);
+    } else if (activeTab === 'agriculture') {
+      setAgriMarks({
+        maths: '',
+        biology: '',
+        botany: '',
+        zoology: '',
+        physics: '',
+        chemistry: '',
+      });
+    } else {
+      setLawMarks({ obtained: '', maxTotal: '600' });
     }
   };
 
@@ -257,8 +398,30 @@ export function CutoffCalculator() {
           chemistry: '88',
         });
       }
-    } else {
+    } else if (activeTab === 'arts-science') {
       setArtsMarks(['90', '92', '88', '90']);
+    } else if (activeTab === 'agriculture') {
+      if (agriStream === 'purescience') {
+        setAgriMarks({
+          maths: '',
+          biology: '',
+          botany: '86',
+          zoology: '90',
+          physics: '78',
+          chemistry: '82',
+        });
+      } else {
+        setAgriMarks({
+          maths: '92',
+          biology: '96',
+          botany: '',
+          zoology: '',
+          physics: '86',
+          chemistry: '88',
+        });
+      }
+    } else {
+      setLawMarks({ obtained: '480', maxTotal: '600' });
     }
   };
 
@@ -266,7 +429,7 @@ export function CutoffCalculator() {
     <div className="space-y-8 sm:space-y-10">
       {/* Stream Tabs */}
       <div
-        className="grid grid-cols-3 sm:inline-flex gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-xs w-full sm:w-fit"
+        className="flex flex-wrap gap-1.5 rounded-2xl border border-border bg-surface p-1.5 shadow-xs w-full sm:w-fit"
         role="tablist"
         aria-label="Calculator streams"
       >
@@ -279,7 +442,7 @@ export function CutoffCalculator() {
               role="tab"
               aria-selected={isActive}
               onClick={() => setActiveTab(tab.id)}
-              className={`min-h-[42px] rounded-xl px-1.5 sm:px-4 py-2 text-[11px] sm:text-sm font-semibold whitespace-nowrap text-center transition-all cursor-pointer ${
+              className={`flex-1 sm:flex-none min-h-[42px] rounded-xl px-3 sm:px-4 py-2 text-xs sm:text-sm font-semibold whitespace-nowrap text-center transition-all cursor-pointer ${
                 isActive
                   ? 'bg-teal text-surface shadow-xs'
                   : 'text-slate hover:text-teal hover:bg-teal-soft/70'
@@ -303,10 +466,16 @@ export function CutoffCalculator() {
                     ? 'TNEA Engineering Formula'
                     : activeTab === 'paramedical'
                       ? 'Paramedical Cutoff Formula'
-                      : 'Arts & Science Percentage Formula'}
+                      : activeTab === 'arts-science'
+                        ? 'Arts & Science Percentage Formula'
+                        : activeTab === 'agriculture'
+                          ? 'TNAU Agriculture Cutoff Formula'
+                          : '5-Year Law Admission Formula'}
                 </span>
                 <h2 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
-                  Enter Class 12 Scores (0–100)
+                  {activeTab === 'law'
+                    ? 'Enter Total Class 12 Marks'
+                    : 'Enter Class 12 Scores (0–100)'}
                 </h2>
               </div>
 
@@ -320,7 +489,13 @@ export function CutoffCalculator() {
                   ? 'Try Example (96 / 92 / 88)'
                   : activeTab === 'paramedical'
                     ? 'Try Example (94 / 92 / 88)'
-                    : 'Try Example (360 / 400)'}
+                    : activeTab === 'arts-science'
+                      ? 'Try Example (360 / 400)'
+                      : activeTab === 'agriculture'
+                        ? agriStream === 'purescience'
+                          ? 'Try Example (86 / 90 / 78 / 82)'
+                          : 'Try Example (92 / 96 / 86 / 88)'
+                        : 'Try Example (480 / 600)'}
               </button>
             </div>
 
@@ -481,11 +656,222 @@ export function CutoffCalculator() {
                 </div>
               </>
             )}
+
+            {activeTab === 'agriculture' && (
+              <>
+                <p className="mt-2 text-xs sm:text-sm text-slate">
+                  Formula:{' '}
+                  <strong className="text-navy">
+                    {agriStream === 'purescience'
+                      ? '(Botany ÷ 2) + (Zoology ÷ 2) + (Physics ÷ 2) + (Chemistry ÷ 2)'
+                      : '(Mathematics ÷ 2) + (Biology ÷ 2) + (Physics ÷ 2) + (Chemistry ÷ 2)'}
+                  </strong>{' '}
+                  — Maximum 200.
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-ivory p-3.5">
+                  <div className="flex items-start gap-2 text-xs text-navy">
+                    <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Choose your Class 12 science stream (Bio-Maths or Pure Science without Maths).
+                    </span>
+                  </div>
+                  <div
+                    className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl border border-border bg-surface p-0.5 text-xs font-semibold shrink-0"
+                    role="group"
+                    aria-label="Agriculture stream mode"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => setAgriStream('biomaths')}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-lg cursor-pointer transition-colors ${
+                        agriStream === 'biomaths' ? 'bg-teal text-surface' : 'text-slate hover:text-navy'
+                      }`}
+                    >
+                      Bio-Maths
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setAgriStream('purescience')}
+                      className={`min-h-[38px] px-3 py-1.5 rounded-lg cursor-pointer transition-colors whitespace-nowrap ${
+                        agriStream === 'purescience'
+                          ? 'bg-teal text-surface'
+                          : 'text-slate hover:text-navy'
+                      }`}
+                    >
+                      Pure Science
+                    </button>
+                  </div>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {agriStream === 'biomaths' ? (
+                    <>
+                      <MarkInputCard
+                        id="agri-maths"
+                        label="Mathematics"
+                        badge="÷ 2"
+                        value={agriMarks.maths}
+                        onChange={(val) => setAgriMarks((prev) => ({ ...prev, maths: val }))}
+                        error={agriErrors.maths}
+                      />
+                      <MarkInputCard
+                        id="agri-biology"
+                        label="Biology"
+                        badge="÷ 2"
+                        value={agriMarks.biology}
+                        onChange={(val) => setAgriMarks((prev) => ({ ...prev, biology: val }))}
+                        error={agriErrors.biology}
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <MarkInputCard
+                        id="agri-botany"
+                        label="Botany"
+                        badge="÷ 2"
+                        value={agriMarks.botany}
+                        onChange={(val) => setAgriMarks((prev) => ({ ...prev, botany: val }))}
+                        error={agriErrors.botany}
+                      />
+                      <MarkInputCard
+                        id="agri-zoology"
+                        label="Zoology"
+                        badge="÷ 2"
+                        value={agriMarks.zoology}
+                        onChange={(val) => setAgriMarks((prev) => ({ ...prev, zoology: val }))}
+                        error={agriErrors.zoology}
+                      />
+                    </>
+                  )}
+
+                  <MarkInputCard
+                    id="agri-physics"
+                    label="Physics"
+                    badge="÷ 2"
+                    value={agriMarks.physics}
+                    onChange={(val) => setAgriMarks((prev) => ({ ...prev, physics: val }))}
+                    error={agriErrors.physics}
+                  />
+                  <MarkInputCard
+                    id="agri-chemistry"
+                    label="Chemistry"
+                    badge="÷ 2"
+                    value={agriMarks.chemistry}
+                    onChange={(val) => setAgriMarks((prev) => ({ ...prev, chemistry: val }))}
+                    error={agriErrors.chemistry}
+                  />
+                </div>
+              </>
+            )}
+
+            {activeTab === 'law' && (
+              <>
+                <p className="mt-2 text-xs sm:text-sm text-slate">
+                  Formula: <strong className="text-navy">(Total Marks Secured in All Subjects ÷ Total Maximum Marks) × 100</strong>.
+                </p>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-border bg-ivory p-3.5">
+                  <div className="flex items-start gap-2 text-xs text-navy">
+                    <Info className="h-4 w-4 text-teal shrink-0 mt-0.5" aria-hidden="true" />
+                    <span>
+                      Includes all main &amp; language subjects from your Class 12 mark sheet (600 for TN State Board, 500 for CBSE).
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {['600', '500'].map((preset) => (
+                      <button
+                        key={preset}
+                        type="button"
+                        onClick={() => setLawMarks((prev) => ({ ...prev, maxTotal: preset }))}
+                        className={`min-h-[34px] rounded-lg px-2.5 py-1 text-xs font-semibold cursor-pointer transition-colors ${
+                          lawMarks.maxTotal === preset
+                            ? 'bg-teal text-surface'
+                            : 'bg-surface border border-border text-navy hover:border-teal'
+                        }`}
+                      >
+                        Out of {preset}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="rounded-2xl border border-border bg-soft p-4">
+                    <label
+                      htmlFor="law-obtained"
+                      className="flex items-center justify-between gap-2 text-sm font-bold text-navy"
+                    >
+                      <span>Total Marks Secured</span>
+                      <span className="text-[11px] font-semibold text-teal">All Subjects</span>
+                    </label>
+                    <input
+                      id="law-obtained"
+                      type="number"
+                      min="0"
+                      max={Number(lawMarks.maxTotal) || 2000}
+                      step="1"
+                      inputMode="numeric"
+                      value={lawMarks.obtained}
+                      onChange={(e) =>
+                        setLawMarks((prev) => ({ ...prev, obtained: e.target.value }))
+                      }
+                      placeholder={`0 – ${lawMarks.maxTotal || 600}`}
+                      className={`mt-2.5 w-full min-h-[48px] rounded-xl border bg-surface px-4 py-2.5 text-lg font-extrabold text-navy placeholder:text-slate-light tabular-nums focus:outline-none focus:ring-2 ${
+                        lawErrors.obtainedError
+                          ? 'border-red-600 focus:ring-red-200'
+                          : 'border-border focus:border-teal focus:ring-teal/20'
+                      }`}
+                    />
+                    {lawErrors.obtainedError && (
+                      <p className="mt-1.5 text-xs font-medium text-red-600">
+                        {lawErrors.obtainedError}
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-border bg-soft p-4">
+                    <label
+                      htmlFor="law-max"
+                      className="flex items-center justify-between gap-2 text-sm font-bold text-navy"
+                    >
+                      <span>Total Maximum Marks</span>
+                      <span className="text-[11px] font-semibold text-teal">Board Total</span>
+                    </label>
+                    <input
+                      id="law-max"
+                      type="number"
+                      min="1"
+                      max="2000"
+                      step="1"
+                      inputMode="numeric"
+                      value={lawMarks.maxTotal}
+                      onChange={(e) =>
+                        setLawMarks((prev) => ({ ...prev, maxTotal: e.target.value }))
+                      }
+                      placeholder="600"
+                      className={`mt-2.5 w-full min-h-[48px] rounded-xl border bg-surface px-4 py-2.5 text-lg font-extrabold text-navy placeholder:text-slate-light tabular-nums focus:outline-none focus:ring-2 ${
+                        lawErrors.maxError
+                          ? 'border-red-600 focus:ring-red-200'
+                          : 'border-border focus:border-teal focus:ring-teal/20'
+                      }`}
+                    />
+                    {lawErrors.maxError && (
+                      <p className="mt-1.5 text-xs font-medium text-red-600">
+                        {lawErrors.maxError}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-border">
             <p className="text-xs text-slate">
-              Estimated result updates automatically once all required valid marks (0–100) are entered.
+              {activeTab === 'law'
+                ? 'Estimated percentage updates automatically once valid total marks are entered.'
+                : 'Estimated result updates automatically once all required valid marks (0–100) are entered.'}
             </p>
             <Button
               variant="outline"
@@ -667,6 +1053,76 @@ export function CutoffCalculator() {
                   onQuickView={setSelectedCollege}
                 />
               ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'agriculture' && (
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-teal">
+                Stream Directory
+              </span>
+              <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
+                Institutions Offering Agriculture Programmes
+              </h3>
+              <p className="mt-1 text-sm text-slate">
+                Explore institutions listing B.Sc. Agriculture and Agricultural Engineering programmes. Verify TNAU or institution counselling eligibility directly.
+              </p>
+            </div>
+            <Button to="/colleges" variant="outline" size="sm">
+              Browse All Colleges
+            </Button>
+          </div>
+
+          {agriColleges.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {agriColleges.map((college) => (
+                <CollegeCard
+                  key={college.id}
+                  college={college}
+                  onQuickView={setSelectedCollege}
+                />
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {activeTab === 'law' && (
+        <section className="space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-teal">
+                Stream Directory
+              </span>
+              <h3 className="mt-1 text-xl sm:text-2xl font-extrabold text-navy">
+                Law Programmes &amp; Guidance
+              </h3>
+              <p className="mt-1 text-sm text-slate">
+                Explore listed Law institutions or connect with Adzura Educational Service to clarify TNDALU 5-year integrated LL.B. eligibility and cutoffs.
+              </p>
+            </div>
+            <Button to="/colleges?stream=Law" variant="outline" size="sm">
+              Explore Law Colleges
+            </Button>
+          </div>
+
+          {lawColleges.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {lawColleges.map((college) => (
+                <CollegeCard
+                  key={college.id}
+                  college={college}
+                  onQuickView={setSelectedCollege}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="rounded-2xl border border-border bg-surface p-6 text-sm text-slate">
+              Need guidance comparing 5-year integrated B.A. LL.B., B.B.A. LL.B., or B.Com. LL.B. colleges based on your percentage? Connect with Adzura Educational Service for personalised shortlisting.
             </div>
           )}
         </section>

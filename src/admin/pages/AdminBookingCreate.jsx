@@ -2,7 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CalendarCheck2 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
-import { BOOKING_COURSE_OPTIONS, STATES } from '../../data/courses';
+import {
+  BOOKING_COURSE_OPTIONS,
+  STATES,
+  STREAM_TO_BOOKING_COURSE,
+} from '../../data/courses';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AdminSelect } from '../components/AdminControls';
 import { useAdminData } from '../context/AdminContext';
@@ -15,12 +19,6 @@ const QUALIFICATION_OPTIONS = [
   'Parent / Guardian Enquiring',
 ];
 
-const TIME_PREFERENCES = [
-  'Morning Preference (10:00 AM – 12:30 PM)',
-  'Afternoon Preference (2:00 PM – 4:30 PM)',
-  'Evening Preference (5:00 PM – 7:00 PM)',
-];
-
 export function AdminBookingCreate() {
   useDocumentMeta({
     title: 'New Counselling Booking',
@@ -28,18 +26,19 @@ export function AdminBookingCreate() {
   });
 
   const navigate = useNavigate();
-  const { addBooking } = useAdminData();
+  const { addBooking, colleges } = useAdminData();
 
   const [form, setForm] = useState({
     studentName: '',
-    parentName: '',
+    nativeCity: '',
     mobileNumber: '',
     email: '',
     currentQualification: 'Class 12 Completed',
+    preferredCollege: '',
+    preferredDistrict: '',
     preferredCourse: 'Engineering',
     preferredState: 'Tamil Nadu',
     preferredDate: new Date().toISOString().slice(0, 10),
-    preferredTime: TIME_PREFERENCES[0],
     status: 'Scheduled',
     purpose: '',
     notes: '',
@@ -49,8 +48,8 @@ export function AdminBookingCreate() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.studentName.trim() || !form.mobileNumber.trim()) {
-      setError('Student Name and Mobile Number are required.');
+    if (!form.studentName.trim() || !form.mobileNumber.trim() || !form.nativeCity.trim()) {
+      setError('Student Name, Native City, and Mobile Number are required.');
       return;
     }
     setSaving(true);
@@ -59,9 +58,11 @@ export function AdminBookingCreate() {
       await addBooking({
         ...form,
         studentName: form.studentName.trim(),
-        parentName: form.parentName.trim(),
+        nativeCity: form.nativeCity.trim(),
         mobileNumber: form.mobileNumber.trim(),
         email: form.email.trim(),
+        preferredCollege: form.preferredCollege.trim(),
+        preferredDistrict: form.preferredDistrict.trim(),
         purpose: form.purpose.trim(),
         notes: form.notes.trim(),
       });
@@ -117,13 +118,14 @@ export function AdminBookingCreate() {
 
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-navy">
-              Parent / Guardian Name
+              Native City *
             </label>
             <input
+              required
               type="text"
-              value={form.parentName}
-              onChange={(e) => setForm({ ...form, parentName: e.target.value })}
-              placeholder="Optional"
+              value={form.nativeCity}
+              onChange={(e) => setForm({ ...form, nativeCity: e.target.value })}
+              placeholder="Enter native city or town"
               className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 focus:border-teal focus:outline-none"
             />
           </div>
@@ -171,6 +173,54 @@ export function AdminBookingCreate() {
             </AdminSelect>
           </div>
 
+          <div className="sm:col-span-2">
+            <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+              Preferred College
+            </label>
+            <input
+              type="text"
+              list="admin-college-suggestions"
+              value={form.preferredCollege}
+              onChange={(e) => {
+                const value = e.target.value;
+                const matched = colleges.find(
+                  (c) => c.name.toLowerCase() === value.trim().toLowerCase()
+                );
+                if (matched) {
+                  setForm((prev) => ({
+                    ...prev,
+                    preferredCollege: matched.name,
+                    preferredDistrict: matched.district || prev.preferredDistrict,
+                    preferredState: matched.state || prev.preferredState,
+                    preferredCourse: STREAM_TO_BOOKING_COURSE[matched.stream] || prev.preferredCourse,
+                  }));
+                } else {
+                  setForm((prev) => ({ ...prev, preferredCollege: value }));
+                }
+              }}
+              placeholder="Type or select college to auto-fill district & course"
+              className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 focus:border-teal focus:outline-none"
+            />
+            <datalist id="admin-college-suggestions">
+              {colleges.map((c) => (
+                <option key={c.id || c.slug} value={c.name} />
+              ))}
+            </datalist>
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+              College District
+            </label>
+            <input
+              type="text"
+              value={form.preferredDistrict}
+              onChange={(e) => setForm({ ...form, preferredDistrict: e.target.value })}
+              placeholder="Auto-filled or enter district"
+              className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 focus:border-teal focus:outline-none"
+            />
+          </div>
+
           <div>
             <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
               Preferred Course
@@ -212,21 +262,6 @@ export function AdminBookingCreate() {
               onChange={(e) => setForm({ ...form, preferredDate: e.target.value })}
               className="w-full min-h-[44px] rounded-xl border border-border bg-ivory px-3.5 py-2 focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15"
             />
-          </div>
-
-          <div>
-            <label className="block text-xs font-bold uppercase tracking-wider text-navy mb-1.5">
-              Preferred Time Window
-            </label>
-            <AdminSelect
-              value={form.preferredTime}
-              ariaLabel="Preferred Time Window"
-              onChange={(e) => setForm({ ...form, preferredTime: e.target.value })}
-            >
-              {TIME_PREFERENCES.map((t) => (
-                <option key={t} value={t}>{t}</option>
-              ))}
-            </AdminSelect>
           </div>
 
           <div>
