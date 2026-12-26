@@ -5,7 +5,6 @@ import {
   CheckCircle2,
   ExternalLink,
   MapPin,
-  MessageCircle,
   RotateCcw,
   Sparkles,
   X,
@@ -25,6 +24,7 @@ import {
   openWhatsAppNotification,
 } from '../../utils/whatsapp';
 import { Button } from '../common/Button';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 const INITIAL_BOOKING = {
   studentName: '',
@@ -226,7 +226,7 @@ export function BookingForm({
         {whatsAppNotice && (
           <div className="mt-5 rounded-2xl border border-[#BFE6D1] bg-[#F2FBF6] p-4 space-y-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#115E3B]">
-              <MessageCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#15803D]" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5 shrink-0 mt-0.5" />
               <p>
                 {whatsAppNotice.opened
                   ? 'WhatsApp opened automatically with your counselling details. Tap Send inside WhatsApp to deliver your notification.'
@@ -301,7 +301,7 @@ export function BookingForm({
               size="lg"
               className="w-full sm:w-auto !bg-[#15803D] !text-white hover:!bg-[#166534]"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5 shrink-0" />
               Send on WhatsApp Now
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
@@ -633,7 +633,7 @@ export function BookingForm({
       )}
 
       <p className="flex items-center gap-2 text-xs text-slate">
-        <MessageCircle className="h-3.5 w-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+        <WhatsAppIcon className="h-4.5 w-4.5 shrink-0" />
         <span>
           Submitting saves your booking and automatically prepares a WhatsApp notification for our counsellor.
         </span>

@@ -1,5 +1,6 @@
-import { Mail, Phone, ShieldCheck, UserCheck } from 'lucide-react';
+import { Phone, ShieldCheck, UserCheck } from 'lucide-react';
 import { useLocation } from 'react-router-dom';
+import { GmailIcon } from '../components/common/GmailIcon';
 import { Reveal } from '../components/common/Reveal';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { BookingForm } from '../components/forms/BookingForm';
@@ -7,13 +8,12 @@ import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function BookCounselling() {
-  useDocumentMeta({
-    title: 'Book Counselling',
-    description:
-      'Schedule an educational counselling request with Adzura Educational Service for Class 12 course and college guidance.',
-  });
-
   const companyInfo = useCompanyInfo();
+  useDocumentMeta({
+    title: `Book Counselling with ${companyInfo.counsellor.displayName}`,
+    description: `Book a personalised admission counselling session with Lead Educational Counsellor ${companyInfo.counsellor.displayName} (${companyInfo.contacts.primaryPhone}) for Engineering, MBA, Law, Agriculture, Arts & Science, and Paramedical courses.`,
+    canonicalPath: '/book-counselling',
+  });
   const location = useLocation();
   const routeState = location.state || {};
 
@@ -71,7 +71,9 @@ export function BookCounselling() {
                     href={companyInfo.contacts.emailHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors break-all"
                   >
-                    <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white p-0.5">
+                      <GmailIcon className="h-full w-full" />
+                    </span>
                     <span>{companyInfo.contacts.email}</span>
                   </a>
                 </div>

@@ -1,14 +1,15 @@
 import {
   ArrowRight,
   CheckCircle2,
-  Mail,
   MessageSquare,
   Phone,
   UserCheck,
 } from 'lucide-react';
 import { Button } from '../components/common/Button';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
+import { GmailIcon } from '../components/common/GmailIcon';
 import { Reveal } from '../components/common/Reveal';
+import { FacebookIcon, InstagramIcon } from '../components/common/SocialIcons';
 import { ContactForm } from '../components/forms/ContactForm';
 import { MEDIA_ASSETS } from '../config/media';
 import { useCompanyInfo } from '../hooks/useCompanyInfo';
@@ -16,10 +17,39 @@ import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Contact() {
   const companyInfo = useCompanyInfo();
+  const counsellorName = companyInfo.counsellor.displayName;
+  const primaryPhone = companyInfo.contacts.primaryPhone;
+  const secondaryPhone = companyInfo.contacts.secondaryPhone;
+  const email = companyInfo.contacts.email;
+  const instagramUrl =
+    companyInfo.socials?.instagramUrl ||
+    'https://www.instagram.com/adzura_educational_service/';
+  const facebookUrl =
+    companyInfo.socials?.facebookUrl ||
+    'https://www.facebook.com/p/Adzura-Educational-service-61585235592854/';
+
   useDocumentMeta({
-    title: 'Contact Us',
-    description:
-      'Connect with Vijay, M.Sc., B.Ed. at Adzura Educational Service by phone, email, or online enquiry form.',
+    title: `Contact Us | Counsellor ${counsellorName}`,
+    description: `Connect directly with Lead Educational Counsellor ${counsellorName} at Adzura Educational Service (Since 2021). Call ${primaryPhone} or ${secondaryPhone}, WhatsApp, or email ${email}.`,
+    canonicalPath: '/contact',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      name: `Contact ${companyInfo.name}`,
+      url: 'https://www.adzuraeducationalservice.in/contact',
+      mainEntity: {
+        '@type': 'Person',
+        name: counsellorName,
+        jobTitle: 'Lead Educational Counsellor',
+        email,
+        telephone: [primaryPhone, secondaryPhone],
+        worksFor: {
+          '@type': 'EducationalOrganization',
+          name: companyInfo.name,
+          url: 'https://www.adzuraeducationalservice.in/',
+        },
+      },
+    },
   });
 
   return (
@@ -79,7 +109,7 @@ export function Contact() {
                   Call Us
                 </h2>
                 <p className="mt-2 text-sm text-slate leading-relaxed">
-                  Speak directly with our counsellor regarding Class 12 admissions and course options.
+                  Speak directly with our counsellor regarding Engineering, MBA, Law, Agriculture, Arts &amp; Science, and Paramedical admissions.
                 </p>
                 <div className="mt-4 space-y-2 text-sm font-bold tabular-nums">
                   <a
@@ -111,8 +141,8 @@ export function Contact() {
             {/* Email Us */}
             <article className="rounded-3xl border border-border bg-ivory p-6 sm:p-7 shadow-card hover:bg-surface hover:shadow-card-hover transition-all flex flex-col justify-between">
               <div>
-                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-soft text-teal">
-                  <Mail className="h-5 w-5" aria-hidden="true" />
+                <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white border border-border shadow-xs">
+                  <GmailIcon className="h-7 w-7" />
                 </div>
                 <h2 className="mt-5 font-heading text-xl font-extrabold text-navy">
                   Email Us
@@ -232,19 +262,42 @@ export function Contact() {
                     href={companyInfo.contacts.emailHref}
                     className="flex min-w-0 items-center gap-3 rounded-xl bg-navy-light/60 border border-surface/10 px-3.5 py-2.5 text-xs sm:text-sm text-surface hover:border-gold/50 hover:text-gold transition-colors break-all sm:break-normal"
                   >
-                    <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white p-0.5">
+                      <GmailIcon className="h-full w-full" />
+                    </span>
                     <span className="min-w-0 font-semibold">{companyInfo.contacts.email}</span>
                   </a>
+
+                  <div className="grid grid-cols-2 gap-2.5 pt-1">
+                    <a
+                      href={instagramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2.5 rounded-xl bg-navy-light/60 border border-surface/10 px-3 py-2.5 text-xs sm:text-sm font-semibold text-surface hover:border-gold/50 hover:text-gold transition-colors"
+                    >
+                      <InstagramIcon className="h-5 w-5 shrink-0" />
+                      <span>Instagram</span>
+                    </a>
+                    <a
+                      href={facebookUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2.5 rounded-xl bg-navy-light/60 border border-surface/10 px-3 py-2.5 text-xs sm:text-sm font-semibold text-surface hover:border-gold/50 hover:text-gold transition-colors"
+                    >
+                      <FacebookIcon className="h-5 w-5 shrink-0" />
+                      <span>Facebook</span>
+                    </a>
+                  </div>
                 </div>
 
                 <ul className="pt-3 border-t border-surface/15 space-y-2 text-xs text-footer-text">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
-                    <span>Personalised Class 12 stream &amp; course guidance</span>
+                    <span>Personalised guidance for Engineering, MBA, Law, Agri &amp; Arts</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="h-3.5 w-3.5 text-gold shrink-0" aria-hidden="true" />
-                    <span>TNEA engineering cutoff &amp; college shortlisting help</span>
+                    <span>Multi-stream cutoff, entrance &amp; college shortlisting support</span>
                   </li>
                 </ul>
               </div>

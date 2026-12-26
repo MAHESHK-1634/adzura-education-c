@@ -37,9 +37,9 @@ const INTRO_HIGHLIGHTS = [
 export function Home() {
   const companyInfo = useCompanyInfo();
   useDocumentMeta({
-    title: 'College Admission Guidance & Educational Consultancy',
+    title: 'College Admission Guidance & Counsellor Vijay, M.Sc., B.Ed.',
     description:
-      'Adzura Educational Service helps Class 12 students and parents explore colleges, calculate TNEA engineering cutoffs, and navigate higher education admissions.',
+      'Adzura Educational Service (Since 2021), led by Educational Counsellor Vijay, M.Sc., B.Ed. (+91 91599 40109 / +91 97904 60109), guides students across Engineering (TNEA), MBA, Law, Agriculture, Arts & Science, and Paramedical admissions.',
     canonicalPath: '/',
   });
 
@@ -70,7 +70,7 @@ export function Home() {
               <div className="lg:col-span-7 order-1 lg:order-2 space-y-6">
                 <SectionHeading
                   eyebrow="Introduction"
-                  title="Thoughtful Admission Planning After Class 12"
+                  title="Thoughtful Admission Planning Across Every Stream"
                   description={companyInfo.description}
                 />
 
@@ -118,11 +118,11 @@ export function Home() {
             <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
               <SectionHeading
                 eyebrow="Our Services"
-                title="Comprehensive Support Across Every Admission Step"
-                description="Guidance across Engineering, Medical, Paramedical, Agriculture, Arts & Science, Management, Polytechnic, Law, and Architecture admissions."
+                title="Comprehensive Admission Support Across All Streams"
+                description="Dedicated counselling across Engineering (TNEA), MBA & Management, Law, Agriculture, Arts & Science, and Paramedical admissions."
               />
-              <Button to="/book-counselling" variant="outline" size="md">
-                Request Guidance
+              <Button to="/colleges" variant="outline" size="md">
+                Explore All Streams
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
             </div>
@@ -159,6 +159,30 @@ export function Home() {
                 index={5}
                 className="md:col-span-2 lg:col-span-6"
               />
+            </div>
+
+            {/* Additional Core Support Services Strip */}
+            <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {SERVICES.slice(6).map((support) => (
+                <Link
+                  key={support.id}
+                  to={support.to || '/book-counselling'}
+                  className="group rounded-2xl border border-border bg-surface p-4 shadow-2xs hover:border-teal/40 hover:shadow-card transition-all flex items-center justify-between gap-3"
+                >
+                  <div className="min-w-0">
+                    <h3 className="font-heading text-sm font-bold text-navy group-hover:text-teal transition-colors">
+                      {support.title}
+                    </h3>
+                    <p className="mt-0.5 text-xs text-slate line-clamp-1">
+                      {support.ctaLabel}
+                    </p>
+                  </div>
+                  <ArrowRight
+                    className="h-4 w-4 text-teal shrink-0 transition-transform group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              ))}
             </div>
           </Reveal>
         </div>
@@ -221,7 +245,7 @@ export function Home() {
         </div>
       </section>
 
-      {/* 5. Cutoff Calculator Promotion (#172B4D Midnight Navy) */}
+      {/* 5. Multi-Stream Cutoff & Eligibility Calculator Promotion (#172B4D Midnight Navy) */}
       <section className="py-14 sm:py-20 lg:py-24 bg-navy text-surface relative overflow-hidden">
         <div
           className="pointer-events-none absolute -top-20 -right-20 h-80 w-80 rounded-full bg-teal/20 blur-3xl"
@@ -234,18 +258,18 @@ export function Home() {
               <div className="lg:col-span-7 space-y-5">
                 <SectionHeading
                   light
-                  eyebrow="TNEA Cutoff Calculator"
-                  title="Calculate Your Engineering Cutoff in Seconds."
-                  description="Enter your Class 12 Mathematics, Physics, and Chemistry marks to estimate your TNEA cutoff out of 200 and explore matching engineering profiles."
+                  eyebrow="Multi-Stream Cutoff Calculator"
+                  title="Calculate Your Cutoff & Eligibility Across Streams."
+                  description="Estimate Engineering (TNEA), Agriculture (TNAU), Paramedical, Arts & Science, and 5-Year Law scores in seconds — and connect with our team for MBA & PGDM guidance."
                 />
                 <ul className="space-y-2.5 text-sm text-footer-text pt-1">
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>Instant formula calculation: Maths + (Physics / 2) + (Chemistry / 2)</span>
+                    <span>5 built-in calculators: Engineering, Agriculture, Arts &amp; Science, Law &amp; Paramedical</span>
                   </li>
                   <li className="flex items-center gap-2.5">
                     <CheckCircle2 className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>Subject-wise mark validation between 0 and 100</span>
+                    <span>Subject-wise mark validation &amp; instant stream shortlisting guidance</span>
                   </li>
                 </ul>
                 <div className="pt-2">
@@ -256,38 +280,55 @@ export function Home() {
                 </div>
               </div>
 
-              {/* Sample Visual Calculator Preview Card */}
+              {/* Sample Visual Multi-Stream Preview Card */}
               <div className="lg:col-span-5">
-                <div className="rounded-3xl border border-surface/15 bg-navy-light/70 p-5 sm:p-8 shadow-2xl backdrop-blur-xs">
+                <div className="rounded-3xl border border-surface/15 bg-navy-light/70 p-5 sm:p-8 shadow-2xl backdrop-blur-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs uppercase tracking-wider text-footer-text">
-                    <span>Calculation Preview</span>
+                    <span>Supported Calculators</span>
                     <span className="rounded-full bg-teal px-2.5 py-0.5 font-semibold text-surface">
-                      Engineering
+                      5 Streams
                     </span>
                   </div>
 
-                  <div className="mt-5 grid grid-cols-3 gap-2 sm:gap-3 text-center tabular-nums">
+                  <div className="flex flex-wrap gap-1.5">
+                    {['Engineering', 'Agriculture', 'Arts & Science', 'Law', 'Paramedical'].map(
+                      (tab) => (
+                        <span
+                          key={tab}
+                          className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${
+                            tab === 'Engineering'
+                              ? 'bg-[#F5B942] text-[#0F1F3D]'
+                              : 'bg-navy/80 border border-surface/15 text-surface/90'
+                          }`}
+                        >
+                          {tab}
+                        </span>
+                      )
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3 text-center tabular-nums">
                     <div className="rounded-xl bg-navy/80 border border-surface/10 p-2.5 sm:p-3">
-                      <span className="block text-[11px] text-footer-text">Maths</span>
+                      <span className="block text-[11px] text-footer-text">Core 1</span>
                       <span className="mt-1 block font-heading text-lg sm:text-xl font-bold text-surface">
                         96
                       </span>
                     </div>
                     <div className="rounded-xl bg-navy/80 border border-surface/10 p-2.5 sm:p-3">
-                      <span className="block text-[11px] text-footer-text">Physics</span>
+                      <span className="block text-[11px] text-footer-text">Core 2</span>
                       <span className="mt-1 block font-heading text-lg sm:text-xl font-bold text-surface">
                         92
                       </span>
                     </div>
                     <div className="rounded-xl bg-navy/80 border border-surface/10 p-2.5 sm:p-3">
-                      <span className="block text-[11px] text-footer-text">Chemistry</span>
+                      <span className="block text-[11px] text-footer-text">Core 3</span>
                       <span className="mt-1 block font-heading text-lg sm:text-xl font-bold text-surface">
                         88
                       </span>
                     </div>
                   </div>
 
-                  <div className="mt-5 rounded-2xl bg-navy p-4 sm:p-5 border border-surface/15">
+                  <div className="rounded-2xl bg-navy p-4 sm:p-5 border border-surface/15">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <span className="text-xs font-semibold uppercase tracking-wider text-gold">
                         Estimated Score

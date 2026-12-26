@@ -6,12 +6,12 @@ import {
   Eye,
   EyeOff,
   Lock,
-  Mail,
   ShieldCheck,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { Button } from '../../components/common/Button';
+import { GmailIcon } from '../../components/common/GmailIcon';
 import { LoadingState } from '../../components/common/LoadingState';
 import { COMPANY_INFO } from '../../data/company';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
@@ -116,10 +116,7 @@ export function AdminLogin() {
                 Administrator Email
               </label>
               <div className="relative mt-1.5">
-                <Mail
-                  className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
-                  aria-hidden="true"
-                />
+                <GmailIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4" />
                 <input
                   id="admin-email"
                   type="email"

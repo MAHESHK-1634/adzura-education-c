@@ -5,8 +5,14 @@
   "outputDirectory": "dist",
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/about", "destination": "/about.html" },
+    { "source": "/colleges", "destination": "/colleges.html" },
+    { "source": "/cutoff-calculator", "destination": "/cutoff-calculator.html" },
+    { "source": "/book-counselling", "destination": "/book-counselling.html" },
+    { "source": "/faqs", "destination": "/faqs.html" },
+    { "source": "/contact", "destination": "/contact.html" },
     {
-      "source": "/((?!assets/|api/|sitemap\\.xml$|robots\\.txt$|site\\.webmanifest$|adzura-logo\\.jpg$|favicon\\.ico$|google[a-z0-9]+\\.html$).*)",
+      "source": "/((?!assets/|api/|sitemap\\.xml$|robots\\.txt$|site\\.webmanifest$|adzura-logo\\.jpg$|favicon\\.ico$|google[a-z0-9]+\\.html$|about\\.html$|colleges\\.html$|cutoff-calculator\\.html$|book-counselling\\.html$|faqs\\.html$|contact\\.html$).*)",
       "destination": "/index.html"
     }
   ],

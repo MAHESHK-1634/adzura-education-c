@@ -40,8 +40,9 @@ export function Colleges() {
 
   const [searchParams, setSearchParams] = useSearchParams();
   const initialStream = searchParams.get('stream') || '';
+  const initialQuery = searchParams.get('q') || '';
 
-  const [collegeQuery, setCollegeQuery] = useState('');
+  const [collegeQuery, setCollegeQuery] = useState(initialQuery);
   const [courseQuery, setCourseQuery] = useState('');
   const [selectedState, setSelectedState] = useState('');
   const [selectedDistrict, setSelectedDistrict] = useState('');

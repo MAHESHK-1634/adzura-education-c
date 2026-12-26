@@ -2,11 +2,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   Award,
+  BookOpen,
+  Briefcase,
   Building2,
   Calculator,
   ClipboardCheck,
   Compass,
   FileCheck2,
+  GraduationCap,
   MapPinned,
   Scale,
   Sprout,
@@ -16,6 +19,9 @@ import { Link } from 'react-router-dom';
 
 const ICON_MAP = {
   Calculator,
+  Briefcase,
+  BookOpen,
+  GraduationCap,
   Compass,
   Building2,
   ClipboardCheck,
@@ -77,8 +83,8 @@ export function ServiceCard({ service, variant = 'default', index = 0, className
         </div>
 
         <div className="mt-6 pt-5 border-t border-surface/15 flex flex-wrap items-center justify-between gap-3">
-          <span className="rounded-lg bg-surface/10 border border-surface/10 px-3 py-1.5 text-xs font-semibold text-surface tabular-nums">
-            Formula: Maths + Physics/2 + Chemistry/2
+          <span className="rounded-lg bg-surface/10 border border-surface/10 px-3 py-1.5 text-xs font-semibold text-surface">
+            {service.badgeText || 'Engineering • MBA • Law • Agri • Arts & Science'}
           </span>
           <Link
             to={service.to || '/cutoff-calculator'}

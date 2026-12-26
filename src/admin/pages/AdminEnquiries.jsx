@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronRight, Mail, Phone } from 'lucide-react';
+import { ChevronRight, Phone } from 'lucide-react';
 import { EmptyState } from '../../components/common/EmptyState';
+import { GmailIcon } from '../../components/common/GmailIcon';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import {
   AdminSearchInput,
@@ -168,7 +169,7 @@ export function AdminEnquiries() {
                           </span>
                           <span>•</span>
                           <span className="inline-flex items-center gap-1">
-                            <Mail className="h-3 w-3 text-teal" aria-hidden="true" />
+                            <GmailIcon className="h-3 w-3 shrink-0" />
                             {item.email}
                           </span>
                         </p>

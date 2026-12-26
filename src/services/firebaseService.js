@@ -373,6 +373,10 @@ export function subscribeCompanySettings(onData, onError) {
           ...COMPANY_INFO.contacts,
           ...(saved.contacts || {}),
         },
+        socials: {
+          ...COMPANY_INFO.socials,
+          ...(saved.socials || {}),
+        },
       });
     },
     (error) => {

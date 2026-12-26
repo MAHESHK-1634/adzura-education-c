@@ -4,8 +4,6 @@ import {
   CheckCircle2,
   ChevronDown,
   ExternalLink,
-  Mail,
-  MessageCircle,
   MessageSquare,
   Phone,
   RotateCcw,
@@ -22,6 +20,8 @@ import {
   openWhatsAppNotification,
 } from '../../utils/whatsapp';
 import { Button } from '../common/Button';
+import { GmailIcon } from '../common/GmailIcon';
+import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 const INITIAL_CONTACT = {
   fullName: '',
@@ -33,16 +33,20 @@ const INITIAL_CONTACT = {
 
 const QUICK_TOPICS = [
   {
-    label: 'TNEA Cutoff Help',
-    text: 'I would like guidance on my Class 12 TNEA engineering cutoff and suitable branch options.',
+    label: 'MBA / Management',
+    text: 'I would like guidance on MBA / PGDM admissions, entrance exams, and B-school shortlisting.',
   },
   {
-    label: 'College Shortlist',
-    text: 'Please help me compare and shortlist colleges based on my preferred course and location.',
+    label: 'Law & Agriculture',
+    text: 'Please guide me on 5-year / 3-year Law admissions and B.Sc. Agriculture / TNAU pathways.',
   },
   {
-    label: 'Fees & Scholarships',
-    text: 'I have questions about college fee structures and applicable scholarship options.',
+    label: 'Arts & Science',
+    text: 'I am looking for college shortlisting and admissions guidance for Arts, Science & Commerce.',
+  },
+  {
+    label: 'Cutoff & College Shortlist',
+    text: 'I would like cutoff guidance and help comparing colleges based on my preferred course and district.',
   },
 ];
 
@@ -149,7 +153,7 @@ export function ContactForm({ defaultCourse = '' }) {
         {whatsAppNotice && (
           <div className="mt-5 rounded-2xl border border-[#BFE6D1] bg-[#F2FBF6] p-4 space-y-3">
             <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#115E3B]">
-              <MessageCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#15803D]" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5 shrink-0 mt-0.5" />
               <p>
                 {whatsAppNotice.opened
                   ? 'WhatsApp was opened automatically with your enquiry details. Tap Send inside WhatsApp to deliver your notification.'
@@ -192,7 +196,7 @@ export function ContactForm({ defaultCourse = '' }) {
               size="lg"
               className="w-full sm:w-auto !bg-[#15803D] !text-white hover:!bg-[#166534]"
             >
-              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              <WhatsAppIcon className="h-5 w-5 shrink-0" />
               Send on WhatsApp Now
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
             </Button>
@@ -283,9 +287,8 @@ export function ContactForm({ defaultCourse = '' }) {
             Email Address <span className="text-red-600">*</span>
           </label>
           <div className="relative mt-1.5">
-            <Mail
-              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
-              aria-hidden="true"
+            <GmailIcon
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4"
             />
             <input
               id="contact-email"
@@ -379,7 +382,7 @@ export function ContactForm({ defaultCourse = '' }) {
       )}
 
       <p className="flex items-center gap-2 text-xs text-slate">
-        <MessageCircle className="h-3.5 w-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+        <WhatsAppIcon className="h-4.5 w-4.5 shrink-0" />
         <span>
           Submitting saves your enquiry and automatically prepares a WhatsApp notification to our counsellor.
         </span>

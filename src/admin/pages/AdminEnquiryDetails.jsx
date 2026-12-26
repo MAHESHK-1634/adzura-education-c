@@ -4,7 +4,6 @@ import {
   ArrowLeft,
   CheckCircle2,
   GraduationCap,
-  Mail,
   MessageSquare,
   Phone,
   Save,
@@ -13,6 +12,7 @@ import {
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { EmptyState } from '../../components/common/EmptyState';
+import { GmailIcon } from '../../components/common/GmailIcon';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { StatusBadge } from '../components/StatusBadge';
 import { useAdminData } from '../context/AdminContext';
@@ -93,7 +93,9 @@ export function AdminEnquiryDetails() {
             Call {enquiry.mobileNumber}
           </Button>
           <Button href={`mailto:${enquiry.email}`} variant="primary" size="sm">
-            <Mail className="h-4 w-4" aria-hidden="true" />
+            <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-white p-0.5">
+              <GmailIcon className="h-full w-full" />
+            </span>
             Reply Email
           </Button>
         </div>
@@ -132,7 +134,7 @@ export function AdminEnquiryDetails() {
 
             <div className="rounded-xl bg-soft p-3.5 border border-border text-sm">
               <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate">
-                <Mail className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                <GmailIcon className="h-3.5 w-3.5 shrink-0" />
                 Email Address
               </p>
               <p className="mt-1 font-semibold text-navy break-all">{enquiry.email}</p>

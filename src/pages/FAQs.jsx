@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
   ArrowRight,
-  Mail,
   MessageSquare,
   Phone,
   Search,
@@ -11,6 +10,7 @@ import { Button } from '../components/common/Button';
 import { CTASection } from '../components/common/CTASection';
 import { DarkHeroShell } from '../components/common/DarkHeroShell';
 import { EmptyState } from '../components/common/EmptyState';
+import { GmailIcon } from '../components/common/GmailIcon';
 import { Reveal } from '../components/common/Reveal';
 import { FAQAccordion } from '../components/guide/FAQAccordion';
 import { MEDIA_ASSETS } from '../config/media';
@@ -39,7 +39,7 @@ export function FAQs() {
   useDocumentMeta({
     title: 'FAQs',
     description:
-      'Clear answers to common questions about TNEA engineering cutoffs, required admission documents, scholarships, campus visits, and counselling with Adzura Educational Service.',
+      'Clear answers on Engineering (TNEA), MBA, Law, Agriculture, Arts & Science, Paramedical cutoffs, required admission documents, scholarships, and counselling with Adzura Educational Service.',
     canonicalPath: '/faqs',
     jsonLd: faqSchema,
   });
@@ -151,7 +151,9 @@ export function FAQs() {
                     href={companyInfo.contacts.emailHref}
                     className="flex min-w-0 items-center gap-2.5 text-surface/90 hover:text-gold transition-colors break-all sm:break-normal"
                   >
-                    <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
+                    <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white p-0.5">
+                      <GmailIcon className="h-full w-full" />
+                    </span>
                     <span className="min-w-0">{companyInfo.contacts.email}</span>
                   </a>
                 </div>

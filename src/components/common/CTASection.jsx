@@ -1,5 +1,6 @@
-import { ArrowRight, Mail, Phone, UserCheck } from 'lucide-react';
+import { ArrowRight, Phone, UserCheck } from 'lucide-react';
 import { Button } from './Button';
+import { GmailIcon } from './GmailIcon';
 import { Reveal } from './Reveal';
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 
@@ -97,7 +98,9 @@ export function CTASection({
             href={companyInfo.contacts.emailHref}
             className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl bg-surface/8 border border-surface/12 px-3 py-2 text-surface/90 hover:border-gold/50 hover:text-gold transition-colors break-all sm:break-normal"
           >
-            <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
+            <span className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-white p-0.5">
+              <GmailIcon className="h-full w-full" />
+            </span>
             <span className="min-w-0">{companyInfo.contacts.email}</span>
           </a>
         </div>

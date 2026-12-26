@@ -118,9 +118,9 @@ export function Navbar() {
                 rel="noopener noreferrer"
                 aria-label="Chat on WhatsApp"
                 title="Chat on WhatsApp"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs ring-1 ring-white/25 hover:bg-[#1EB958] hover:scale-105 transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B942]"
+                className="inline-flex h-11 w-11 items-center justify-center rounded-full drop-shadow-xs hover:scale-105 transition-transform focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B942]"
               >
-                <WhatsAppIcon className="h-5 w-5" />
+                <WhatsAppIcon className="h-10 w-10" />
               </a>
 
               <Button
@@ -145,9 +145,9 @@ export function Navbar() {
                 rel="noopener noreferrer"
                 aria-label="Chat on WhatsApp"
                 title="Chat on WhatsApp"
-                className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xs ring-1 ring-white/25 hover:bg-[#1EB958] transition-all"
+                className="inline-flex h-10 w-10 sm:h-9 sm:w-9 items-center justify-center rounded-full drop-shadow-xs hover:scale-105 transition-transform"
               >
-                <WhatsAppIcon className="h-5 w-5 sm:h-4.5 sm:w-4.5" />
+                <WhatsAppIcon className="h-9 w-9 sm:h-9 sm:w-9" />
               </a>
 
               <div className="hidden sm:block">

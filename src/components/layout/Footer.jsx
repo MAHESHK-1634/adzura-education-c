@@ -2,6 +2,8 @@ import { Link } from 'react-router-dom';
 import {
   ArrowUpRight,
   Award,
+  BookOpen,
+  Briefcase,
   Building2,
   Calculator,
   CalendarCheck2,
@@ -11,7 +13,6 @@ import {
   Compass,
   FileCheck2,
   GraduationCap,
-  Mail,
   MapPinned,
   Phone,
   PhoneCall,
@@ -24,9 +25,13 @@ import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { NAV_LINKS } from '../../data/company';
 import { SERVICES } from '../../data/services';
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
+import { GmailIcon } from '../common/GmailIcon';
+import { FacebookIcon, InstagramIcon } from '../common/SocialIcons';
 
 const SERVICE_ICONS = {
   Calculator,
+  Briefcase,
+  BookOpen,
   Compass,
   Building2,
   ClipboardCheck,
@@ -36,11 +41,18 @@ const SERVICE_ICONS = {
   Scale,
   Wallet,
   FileCheck2,
+  GraduationCap,
 };
 
 export function Footer() {
   const companyInfo = useCompanyInfo();
   const currentYear = new Date().getFullYear();
+  const instagramUrl =
+    companyInfo.socials?.instagramUrl ||
+    'https://www.instagram.com/adzura_educational_service/';
+  const facebookUrl =
+    companyInfo.socials?.facebookUrl ||
+    'https://www.facebook.com/p/Adzura-Educational-service-61585235592854/';
 
   return (
     <footer className="bg-navy text-footer-text border-t border-navy-light">
@@ -202,8 +214,8 @@ export function Footer() {
                 href={companyInfo.contacts.emailHref}
                 className="flex items-center gap-3 rounded-xl bg-navy-light/55 border border-surface/10 p-3 hover:border-gold/40 group transition-colors"
               >
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/10 text-gold">
-                  <Mail className="h-4 w-4" aria-hidden="true" />
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white p-1.5 shadow-xs">
+                  <GmailIcon className="h-5 w-5" />
                 </span>
                 <div className="min-w-0">
                   <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
@@ -214,6 +226,49 @@ export function Footer() {
                   </span>
                 </div>
               </a>
+
+              {/* Connected Social Pages */}
+              <div className="grid grid-cols-2 gap-2.5 pt-1">
+                <a
+                  href={instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Adzura Educational Service on Instagram"
+                  className="group flex items-center gap-2.5 rounded-xl bg-navy-light/55 border border-surface/10 p-2.5 hover:border-gold/40 transition-colors"
+                >
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 p-1">
+                    <InstagramIcon className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
+                      Follow
+                    </span>
+                    <span className="block truncate text-xs font-bold text-surface group-hover:text-gold transition-colors">
+                      Instagram
+                    </span>
+                  </div>
+                </a>
+
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Follow Adzura Educational Service on Facebook"
+                  className="group flex items-center gap-2.5 rounded-xl bg-navy-light/55 border border-surface/10 p-2.5 hover:border-gold/40 transition-colors"
+                >
+                  <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/10 p-1">
+                    <FacebookIcon className="h-6 w-6" />
+                  </span>
+                  <div className="min-w-0">
+                    <span className="block text-[10px] font-semibold uppercase tracking-wider text-footer-text">
+                      Follow
+                    </span>
+                    <span className="block truncate text-xs font-bold text-surface group-hover:text-gold transition-colors">
+                      Facebook
+                    </span>
+                  </div>
+                </a>
+              </div>
             </div>
           </div>
         </div>

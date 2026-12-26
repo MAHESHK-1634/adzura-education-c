@@ -19,10 +19,15 @@ export const COMPANY_INFO = {
     email: 'adzuraeducationalservice@gmail.com',
     emailHref: 'mailto:adzuraeducationalservice@gmail.com',
   },
+  socials: {
+    instagramUrl: 'https://www.instagram.com/adzura_educational_service/',
+    facebookUrl:
+      'https://www.facebook.com/p/Adzura-Educational-service-61585235592854/',
+  },
   description:
     'Adzura Educational Service is focused on helping students and parents navigate the college admission process with greater clarity. We support students in understanding their academic options, comparing colleges and identifying suitable courses for their future.',
   shortIntro:
-    'Helping Class 12 students and parents explore higher education pathways, understand admission procedures, and make informed college and course decisions.',
+    'Helping students and parents explore Engineering, MBA, Law, Agriculture, Arts & Science, and Paramedical admissions with clear, trusted guidance.',
 };
 
 export const NAV_LINKS = [

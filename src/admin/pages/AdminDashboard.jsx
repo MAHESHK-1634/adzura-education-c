@@ -5,7 +5,6 @@ import {
   CalendarCheck2,
   CheckCircle2,
   ChevronRight,
-  Mail,
   MessageSquare,
   Phone,
   Plus,
@@ -13,6 +12,7 @@ import {
   UserCheck,
 } from 'lucide-react';
 import { Button } from '../../components/common/Button';
+import { GmailIcon } from '../../components/common/GmailIcon';
 import { STREAMS } from '../../data/courses';
 import { useDocumentMeta } from '../../hooks/useDocumentMeta';
 import { AdminPageHeader } from '../components/AdminPageHeader';
@@ -257,7 +257,9 @@ export function AdminDashboard() {
                 </span>
               </p>
               <p className="flex items-center gap-2 text-footer-text break-all">
-                <Mail className="h-3.5 w-3.5 text-[#F5B942] shrink-0" aria-hidden="true" />
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-white p-0.5">
+                  <GmailIcon className="h-full w-full" />
+                </span>
                 <span>{companyInfo.contacts.email}</span>
               </p>
             </div>

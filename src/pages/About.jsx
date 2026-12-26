@@ -20,7 +20,7 @@ const OUR_APPROACH = [
     step: '02',
     title: 'Understand academic performance',
     description:
-      'Review Class 12 marks, stream prerequisites, and engineering cutoff scores realistically.',
+      'Review Class 12 or degree marks, entrance exam scores, and stream cutoffs realistically across programmes.',
   },
   {
     step: '03',
@@ -44,12 +44,30 @@ const OUR_APPROACH = [
 
 export function About() {
   const companyInfo = useCompanyInfo();
+  const counsellorName = companyInfo.counsellor.displayName;
 
   useDocumentMeta({
-    title: 'About Us',
-    description:
-      'Learn about Adzura Educational Service, our student-first approach, and our educational counsellor Vijay, M.Sc., B.Ed.',
+    title: `About Us & Counsellor ${counsellorName}`,
+    description: `Learn about Adzura Educational Service (Since 2021), our student-first approach, and Lead Educational Counsellor ${counsellorName} (${companyInfo.contacts.primaryPhone}).`,
     canonicalPath: '/about',
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      name: `About ${companyInfo.name}`,
+      url: 'https://www.adzuraeducationalservice.in/about',
+      mainEntity: {
+        '@type': 'Person',
+        name: counsellorName,
+        jobTitle: 'Lead Educational Counsellor',
+        email: companyInfo.contacts.email,
+        telephone: [companyInfo.contacts.primaryPhone, companyInfo.contacts.secondaryPhone],
+        worksFor: {
+          '@type': 'EducationalOrganization',
+          name: companyInfo.name,
+          url: 'https://www.adzuraeducationalservice.in/',
+        },
+      },
+    },
   });
 
   const studyUrl = resolveMediaUrl(MEDIA_ASSETS.studyLibrary);

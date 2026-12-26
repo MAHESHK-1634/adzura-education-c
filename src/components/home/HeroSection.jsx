@@ -16,7 +16,7 @@ export function HeroSection() {
       <div className="inline-flex items-center gap-2">
         <span className="h-[2px] w-6 rounded-full bg-[#F5B942]" aria-hidden="true" />
         <p className="text-xs font-bold uppercase tracking-[0.18em] text-[#F5B942]">
-          CLASS 12 ADMISSION GUIDANCE
+          UG &amp; PG ADMISSION GUIDANCE
         </p>
       </div>
 
@@ -27,9 +27,28 @@ export function HeroSection() {
         </span>
       </h1>
 
-      <p className="mt-4 text-base sm:text-lg text-[#E2E8EE] leading-relaxed max-w-lg">
-        Personalised guidance to help students and parents choose the right course and college.
+      <p className="mt-4 text-base sm:text-lg text-[#E2E8EE] leading-relaxed max-w-xl">
+        Personalised admission guidance across Engineering (TNEA), MBA, Law, Agriculture, Arts &amp; Science, and Paramedical programmes.
       </p>
+
+      {/* Supported Streams Quick Strip */}
+      <div className="mt-4 flex flex-wrap gap-2" aria-label="Supported Admission Streams">
+        {[
+          'Engineering',
+          'MBA & Management',
+          'Law',
+          'Agriculture',
+          'Arts & Science',
+          'Paramedical',
+        ].map((streamTag) => (
+          <span
+            key={streamTag}
+            className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] sm:text-xs font-semibold text-white/95 backdrop-blur-xs"
+          >
+            {streamTag}
+          </span>
+        ))}
+      </div>
 
       {/* Primary & Secondary CTAs */}
       <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5">

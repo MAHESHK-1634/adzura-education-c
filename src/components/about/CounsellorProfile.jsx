@@ -1,7 +1,6 @@
 import {
   ArrowRight,
   GraduationCap,
-  Mail,
   Phone,
   ShieldCheck,
   UserRound,
@@ -9,10 +8,18 @@ import {
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../../config/media';
 import { Button } from '../common/Button';
+import { GmailIcon } from '../common/GmailIcon';
+import { FacebookIcon, InstagramIcon } from '../common/SocialIcons';
 
 export function CounsellorProfile() {
   const companyInfo = useCompanyInfo();
   const portraitUrl = resolveMediaUrl(MEDIA_ASSETS.counsellorPortrait);
+  const instagramUrl =
+    companyInfo.socials?.instagramUrl ||
+    'https://www.instagram.com/adzura_educational_service/';
+  const facebookUrl =
+    companyInfo.socials?.facebookUrl ||
+    'https://www.facebook.com/p/Adzura-Educational-service-61585235592854/';
 
   return (
     <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
@@ -70,7 +77,7 @@ export function CounsellorProfile() {
             </p>
 
             <p className="mt-4 text-sm sm:text-base text-slate leading-relaxed">
-              Vijay guides Class 12 students and parents through course comparisons, TNEA engineering cutoff understanding, college shortlisting, and document preparation with clear, unhurried one-on-one counselling.
+              Vijay guides students and parents through course comparisons across Engineering (TNEA), MBA, Law, Agriculture, Arts &amp; Science, and Paramedical streams — covering cutoff interpretation, college shortlisting, and document preparation with unhurried one-on-one counselling.
             </p>
           </div>
 
@@ -103,11 +110,35 @@ export function CounsellorProfile() {
               href={companyInfo.contacts.emailHref}
               className="group sm:col-span-2 flex min-w-0 items-center gap-3 rounded-2xl border border-[#F3DFB1] bg-[#FEF9EC] px-4 py-3 text-xs sm:text-sm font-semibold text-navy hover:border-[#D9A441] transition-colors break-all sm:break-normal"
             >
-              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5B942] text-[#0F1F3D]">
-                <Mail className="h-4 w-4" aria-hidden="true" />
+              <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white border border-[#E5D3A6] shadow-xs">
+                <GmailIcon className="h-5 w-5" />
               </span>
               <span className="min-w-0 group-hover:text-teal transition-colors">
                 {companyInfo.contacts.email}
+              </span>
+            </a>
+
+            <a
+              href={instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 rounded-2xl border border-[#F5D0FE] bg-[#FDF4FF] px-4 py-3 text-sm font-semibold text-navy hover:border-[#C084FC] transition-colors"
+            >
+              <InstagramIcon className="h-6 w-6 shrink-0" />
+              <span className="group-hover:text-teal transition-colors">
+                Follow on Instagram
+              </span>
+            </a>
+
+            <a
+              href={facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex items-center gap-3 rounded-2xl border border-[#BFDBFE] bg-[#EFF6FF] px-4 py-3 text-sm font-semibold text-navy hover:border-[#60A5FA] transition-colors"
+            >
+              <FacebookIcon className="h-6 w-6 shrink-0" />
+              <span className="group-hover:text-teal transition-colors">
+                Follow on Facebook
               </span>
             </a>
           </div>

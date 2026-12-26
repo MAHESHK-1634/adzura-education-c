@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ArrowRight, ChevronRight, Mail, Phone, X } from 'lucide-react';
+import { ArrowRight, ChevronRight, Phone, X } from 'lucide-react';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
 import { NAV_LINKS } from '../../data/company';
 import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { buildWhatsAppChatUrl } from '../../utils/whatsapp';
 import { Button } from '../common/Button';
+import { GmailIcon } from '../common/GmailIcon';
+import { FacebookIcon, InstagramIcon } from '../common/SocialIcons';
 import { WhatsAppIcon } from '../common/WhatsAppIcon';
 
 export function MobileNavbar({ isOpen, onClose }) {
@@ -15,6 +17,12 @@ export function MobileNavbar({ isOpen, onClose }) {
     companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone,
     'Hello Adzura Educational Service, I would like guidance regarding college admissions.'
   );
+  const instagramUrl =
+    companyInfo.socials?.instagramUrl ||
+    'https://www.instagram.com/adzura_educational_service/';
+  const facebookUrl =
+    companyInfo.socials?.facebookUrl ||
+    'https://www.facebook.com/p/Adzura-Educational-service-61585235592854/';
 
   useEffect(() => {
     if (!isOpen) return;
@@ -157,11 +165,34 @@ export function MobileNavbar({ isOpen, onClose }) {
             </div>
             <a
               href={companyInfo.contacts.emailHref}
-              className="flex items-center gap-1.5 text-slate hover:text-teal break-words"
+              className="flex items-center gap-2 text-slate hover:text-teal break-words"
             >
-              <Mail className="h-3.5 w-3.5 text-teal shrink-0" aria-hidden="true" />
+              <GmailIcon className="h-4 w-4 shrink-0" />
               {companyInfo.contacts.email}
             </a>
+
+            <div className="flex items-center gap-2 pt-1.5">
+              <a
+                href={instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-navy hover:border-teal/40 hover:text-teal transition-colors"
+              >
+                <InstagramIcon className="h-4 w-4 shrink-0" />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={onClose}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-3 py-2 text-xs font-semibold text-navy hover:border-teal/40 hover:text-teal transition-colors"
+              >
+                <FacebookIcon className="h-4 w-4 shrink-0" />
+                <span>Facebook</span>
+              </a>
+            </div>
           </div>
         </div>
       </aside>
