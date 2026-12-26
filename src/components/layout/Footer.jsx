@@ -19,8 +19,9 @@ import {
   Wallet,
 } from 'lucide-react';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
-import { COMPANY_INFO, NAV_LINKS } from '../../data/company';
+import { NAV_LINKS } from '../../data/company';
 import { SERVICES } from '../../data/services';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 
 const SERVICE_ICONS = {
   Calculator,
@@ -34,6 +35,7 @@ const SERVICE_ICONS = {
 };
 
 export function Footer() {
+  const companyInfo = useCompanyInfo();
   const currentYear = new Date().getFullYear();
 
   return (
@@ -52,7 +54,7 @@ export function Footer() {
               </span>
               <div className="leading-none">
                 <span className="block font-heading text-lg font-extrabold text-surface">
-                  {COMPANY_INFO.name}
+                  {companyInfo.name}
                 </span>
                 <span className="mt-1 block text-[10px] font-bold uppercase tracking-[0.16em] text-gold">
                   College Admission Guidance
@@ -60,8 +62,17 @@ export function Footer() {
               </div>
             </Link>
 
+            <div className="space-y-1.5 border-l-2 border-gold pl-3">
+              <p className="font-tamil text-xs sm:text-[13px] font-semibold text-[#FDE68A] leading-relaxed">
+                {companyInfo.taglineTamil}
+              </p>
+              <p className="text-xs font-medium text-white/85 leading-snug">
+                {companyInfo.tagline}
+              </p>
+            </div>
+
             <p className="text-sm leading-relaxed text-footer-text">
-              {COMPANY_INFO.shortIntro}
+              {companyInfo.shortIntro}
             </p>
 
             <ul className="space-y-2 text-xs text-surface/85">
@@ -162,7 +173,7 @@ export function Footer() {
                     Contact Person
                   </span>
                   <span className="font-semibold text-surface">
-                    {COMPANY_INFO.counsellor.displayName}
+                    {companyInfo.counsellor.displayName}
                   </span>
                 </div>
               </div>
@@ -176,22 +187,22 @@ export function Footer() {
                     Phone Numbers
                   </span>
                   <a
-                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    href={companyInfo.contacts.primaryPhoneHref}
                     className="block font-medium text-surface/95 hover:text-gold transition-colors"
                   >
-                    {COMPANY_INFO.contacts.primaryPhone}
+                    {companyInfo.contacts.primaryPhone}
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    href={companyInfo.contacts.secondaryPhoneHref}
                     className="block font-medium text-surface/95 hover:text-gold transition-colors"
                   >
-                    {COMPANY_INFO.contacts.secondaryPhone}
+                    {companyInfo.contacts.secondaryPhone}
                   </a>
                 </div>
               </div>
 
               <a
-                href={COMPANY_INFO.contacts.emailHref}
+                href={companyInfo.contacts.emailHref}
                 className="flex items-center gap-3 rounded-xl bg-navy-light/55 border border-surface/10 p-3 hover:border-gold/40 group transition-colors"
               >
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface/10 text-gold">
@@ -202,7 +213,7 @@ export function Footer() {
                     Official Email
                   </span>
                   <span className="block text-xs sm:text-sm font-medium text-surface/95 group-hover:text-gold transition-colors break-all sm:break-words">
-                    {COMPANY_INFO.contacts.email}
+                    {companyInfo.contacts.email}
                   </span>
                 </div>
               </a>
@@ -212,7 +223,7 @@ export function Footer() {
 
         <div className="mt-12 pt-6 border-t border-surface/15 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-footer-text">
           <p>
-            © {currentYear} {COMPANY_INFO.name}. All rights reserved.
+            © {currentYear} {companyInfo.name}. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-4">
             <p>

@@ -1,0 +1,16 @@
+{
+  "name": "Adzura Educational Service",
+  "short_name": "Adzura",
+  "description": "College admission guidance, TNEA engineering cutoff calculator, and personalised higher education counselling.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAFAF8",
+  "theme_color": "#0F1F3D",
+  "icons": [
+    {
+      "src": "/adzura-logo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

@@ -11,10 +11,11 @@ import { DarkHeroShell } from '../components/common/DarkHeroShell';
 import { Reveal } from '../components/common/Reveal';
 import { ContactForm } from '../components/forms/ContactForm';
 import { MEDIA_ASSETS } from '../config/media';
-import { COMPANY_INFO } from '../data/company';
+import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function Contact() {
+  const companyInfo = useCompanyInfo();
   useDocumentMeta({
     title: 'Contact Us',
     description:
@@ -82,22 +83,22 @@ export function Contact() {
                 </p>
                 <div className="mt-4 space-y-2 text-sm font-bold tabular-nums">
                   <a
-                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    href={companyInfo.contacts.primaryPhoneHref}
                     className="block text-navy hover:text-teal transition-colors"
                   >
-                    {COMPANY_INFO.contacts.primaryPhone}
+                    {companyInfo.contacts.primaryPhone}
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    href={companyInfo.contacts.secondaryPhoneHref}
                     className="block text-navy hover:text-teal transition-colors"
                   >
-                    {COMPANY_INFO.contacts.secondaryPhone}
+                    {companyInfo.contacts.secondaryPhone}
                   </a>
                 </div>
               </div>
               <div className="mt-6">
                 <Button
-                  href={COMPANY_INFO.contacts.primaryPhoneHref}
+                  href={companyInfo.contacts.primaryPhoneHref}
                   variant="outline"
                   size="md"
                   className="w-full sm:w-auto"
@@ -120,15 +121,15 @@ export function Contact() {
                   Send your academic queries, course questions, or admission guidance requests by email.
                 </p>
                 <a
-                  href={COMPANY_INFO.contacts.emailHref}
+                  href={companyInfo.contacts.emailHref}
                   className="mt-4 block text-sm font-bold text-teal hover:text-navy hover:underline break-all sm:break-normal transition-colors"
                 >
-                  {COMPANY_INFO.contacts.email}
+                  {companyInfo.contacts.email}
                 </a>
               </div>
               <div className="mt-6">
                 <Button
-                  href={COMPANY_INFO.contacts.emailHref}
+                  href={companyInfo.contacts.emailHref}
                   variant="outline"
                   size="md"
                   className="w-full sm:w-auto"
@@ -148,7 +149,7 @@ export function Contact() {
                   Talk to Our Counsellor
                 </h2>
                 <p className="mt-2 text-sm text-surface">
-                  Contact Person: <strong>{COMPANY_INFO.counsellor.displayName}</strong>
+                  Contact Person: <strong>{companyInfo.counsellor.displayName}</strong>
                 </p>
                 <p className="mt-2 text-sm text-footer-text leading-relaxed">
                   Prefer a planned discussion? Submit your preferred date, stream, and questions online.
@@ -186,10 +187,10 @@ export function Contact() {
                   </span>
                 </div>
                 <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold text-navy">
-                  {COMPANY_INFO.name}
+                  {companyInfo.name}
                 </h2>
                 <p className="mt-3 text-sm sm:text-base text-slate leading-relaxed">
-                  {COMPANY_INFO.description}
+                  {companyInfo.description}
                 </p>
               </div>
 
@@ -204,34 +205,34 @@ export function Contact() {
                       Contact Person
                     </span>
                     <span className="font-heading text-lg font-extrabold text-surface">
-                      {COMPANY_INFO.counsellor.displayName}
+                      {companyInfo.counsellor.displayName}
                     </span>
                   </div>
                 </div>
 
                 <div className="space-y-2.5 text-sm tabular-nums">
                   <a
-                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    href={companyInfo.contacts.primaryPhoneHref}
                     className="flex items-center gap-3 rounded-xl bg-navy-light/60 border border-surface/10 px-3.5 py-2.5 text-surface hover:border-gold/50 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span className="font-semibold">{COMPANY_INFO.contacts.primaryPhone}</span>
+                    <span className="font-semibold">{companyInfo.contacts.primaryPhone}</span>
                   </a>
 
                   <a
-                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    href={companyInfo.contacts.secondaryPhoneHref}
                     className="flex items-center gap-3 rounded-xl bg-navy-light/60 border border-surface/10 px-3.5 py-2.5 text-surface hover:border-gold/50 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span className="font-semibold">{COMPANY_INFO.contacts.secondaryPhone}</span>
+                    <span className="font-semibold">{companyInfo.contacts.secondaryPhone}</span>
                   </a>
 
                   <a
-                    href={COMPANY_INFO.contacts.emailHref}
+                    href={companyInfo.contacts.emailHref}
                     className="flex min-w-0 items-center gap-3 rounded-xl bg-navy-light/60 border border-surface/10 px-3.5 py-2.5 text-xs sm:text-sm text-surface hover:border-gold/50 hover:text-gold transition-colors break-all sm:break-normal"
                   >
                     <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span className="min-w-0 font-semibold">{COMPANY_INFO.contacts.email}</span>
+                    <span className="min-w-0 font-semibold">{companyInfo.contacts.email}</span>
                   </a>
                 </div>
 

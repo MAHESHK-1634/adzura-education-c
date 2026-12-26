@@ -7,6 +7,7 @@ import { getResponsiveMediaProps } from '../../config/media';
  */
 export function DarkHeroShell({
   imageAsset,
+  topBanner = null,
   leftContent,
   rightCard = null,
   desktopMinHeight,
@@ -22,7 +23,11 @@ export function DarkHeroShell({
 
   return (
     <section
-      className={`relative overflow-hidden bg-[#0F1F3D] pt-[88px] pb-10 sm:pt-28 sm:pb-14 ${heightClass} lg:pt-28 lg:pb-14 flex items-center`}
+      className={`relative overflow-hidden bg-[#0F1F3D] ${
+        topBanner
+          ? 'pt-[84px] pb-10 sm:pt-[104px] sm:pb-12 lg:pt-[108px] lg:pb-14'
+          : 'pt-[88px] pb-10 sm:pt-28 sm:pb-14 lg:pt-28 lg:pb-14'
+      } ${heightClass} flex items-center`}
     >
       <img
         {...heroImageProps}
@@ -64,6 +69,11 @@ export function DarkHeroShell({
       )}
 
       <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+        {topBanner && (
+          <div className="mb-7 sm:mb-9 text-center animate-fade-up">
+            {topBanner}
+          </div>
+        )}
         {rightCard ? (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7 text-white animate-fade-up">

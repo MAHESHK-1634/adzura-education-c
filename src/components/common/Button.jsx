@@ -8,7 +8,7 @@ const VARIANTS = {
   gold:
     'bg-gold text-navy font-semibold hover:brightness-95 shadow-xs active:scale-[0.99]',
   outline:
-    'border border-navy/35 bg-surface text-navy hover:bg-teal-soft hover:border-teal hover:text-teal active:scale-[0.99]',
+    'border border-navy/45 bg-surface text-navy shadow-2xs hover:bg-teal-soft hover:border-teal hover:text-navy active:scale-[0.99]',
   ghost:
     'text-navy hover:bg-teal-soft/75 hover:text-teal',
 };

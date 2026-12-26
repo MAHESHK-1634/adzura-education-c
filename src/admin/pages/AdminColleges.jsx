@@ -26,6 +26,7 @@ export function AdminColleges() {
   const [search, setSearch] = useState('');
   const [streamFilter, setStreamFilter] = useState('');
   const [stateFilter, setStateFilter] = useState('');
+  const [districtFilter, setDistrictFilter] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [importing, setImporting] = useState(false);
@@ -58,11 +59,25 @@ export function AdminColleges() {
     }
   };
 
+  const availableDistricts = useMemo(() => {
+    const source = stateFilter
+      ? colleges.filter((c) => c.state === stateFilter)
+      : colleges;
+    return Array.from(new Set(source.map((c) => c.district).filter(Boolean))).sort();
+  }, [colleges, stateFilter]);
+
+  useEffect(() => {
+    if (districtFilter && !availableDistricts.includes(districtFilter)) {
+      setDistrictFilter('');
+    }
+  }, [availableDistricts, districtFilter]);
+
   const filteredColleges = useMemo(() => {
     const q = search.trim().toLowerCase();
     return colleges.filter((c) => {
       if (streamFilter && c.stream !== streamFilter) return false;
       if (stateFilter && c.state !== stateFilter) return false;
+      if (districtFilter && c.district !== districtFilter) return false;
       if (!q) return true;
       return (
         c.name.toLowerCase().includes(q) ||
@@ -71,11 +86,11 @@ export function AdminColleges() {
         c.courses.some((course) => course.toLowerCase().includes(q))
       );
     });
-  }, [colleges, search, streamFilter, stateFilter]);
+  }, [colleges, search, streamFilter, stateFilter, districtFilter]);
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [search, streamFilter, stateFilter, pageSize]);
+  }, [search, streamFilter, stateFilter, districtFilter, pageSize]);
 
   const paginatedColleges = useMemo(() => {
     const start = (currentPage - 1) * pageSize;
@@ -137,7 +152,7 @@ export function AdminColleges() {
           onChange={setSearch}
           placeholder="Search college name, code, district, or course..."
           ariaLabel="Search colleges"
-          className="md:col-span-6"
+          className="md:col-span-4"
         />
 
         <AdminSelect
@@ -156,11 +171,23 @@ export function AdminColleges() {
           value={stateFilter}
           onChange={(e) => setStateFilter(e.target.value)}
           ariaLabel="Filter colleges by state"
-          wrapperClassName="md:col-span-3"
+          wrapperClassName="md:col-span-2"
         >
           <option value="">All States</option>
           {STATES.map((st) => (
             <option key={st} value={st}>{st}</option>
+          ))}
+        </AdminSelect>
+
+        <AdminSelect
+          value={districtFilter}
+          onChange={(e) => setDistrictFilter(e.target.value)}
+          ariaLabel="Filter colleges by district"
+          wrapperClassName="md:col-span-3"
+        >
+          <option value="">All Districts</option>
+          {availableDistricts.map((d) => (
+            <option key={d} value={d}>{d}</option>
           ))}
         </AdminSelect>
       </div>
@@ -174,6 +201,7 @@ export function AdminColleges() {
             setSearch('');
             setStreamFilter('');
             setStateFilter('');
+            setDistrictFilter('');
           }}
         />
       ) : (

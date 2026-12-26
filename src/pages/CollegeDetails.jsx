@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowLeft, BookOpen, CheckCircle2, MapPin } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Button } from '../components/common/Button';
@@ -7,6 +7,7 @@ import { EmptyState } from '../components/common/EmptyState';
 import { LoadingState } from '../components/common/LoadingState';
 import { Reveal } from '../components/common/Reveal';
 import { resolveMediaUrl } from '../config/media';
+import { buildCanonicalUrl } from '../config/seo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 import { fetchCollegeBySlug } from '../services/firebaseService';
 
@@ -36,11 +37,59 @@ export function CollegeDetails() {
     };
   }, [slug]);
 
+  const collegeSchema = useMemo(() => {
+    if (!college) return null;
+    const pageUrl = buildCanonicalUrl(`/colleges/${slug}`);
+    return {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'CollegeOrUniversity',
+          name: college.name,
+          description: college.overview,
+          url: pageUrl,
+          address: {
+            '@type': 'PostalAddress',
+            addressLocality: college.district,
+            addressRegion: college.state,
+            addressCountry: 'IN',
+          },
+        },
+        {
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            {
+              '@type': 'ListItem',
+              position: 1,
+              name: 'Home',
+              item: buildCanonicalUrl('/'),
+            },
+            {
+              '@type': 'ListItem',
+              position: 2,
+              name: 'Explore Colleges',
+              item: buildCanonicalUrl('/colleges'),
+            },
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: college.name,
+              item: pageUrl,
+            },
+          ],
+        },
+      ],
+    };
+  }, [college, slug]);
+
   useDocumentMeta({
     title: college ? college.name : 'College Details',
     description: college
       ? college.overview
       : 'College profile details on Adzura Educational Service.',
+    canonicalPath: slug ? `/colleges/${slug}` : '/colleges',
+    noindex: !loading && !college,
+    jsonLd: collegeSchema,
   });
 
   if (loading) {

@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
 import {
   ArrowRight,
   ChevronDown,
   LayoutGrid,
   List,
+  MapPin,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -46,9 +48,9 @@ export function Colleges() {
   const [selectedStream, setSelectedStream] = useState(initialStream);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const [selectedCollege, setSelectedCollege] = useState(null);
-  const [isFiltering, setIsFiltering] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [layoutMode, setLayoutMode] = useState('grid');
+  const [districtSearch, setDistrictSearch] = useState('');
 
   useEffect(() => {
     const paramStream = searchParams.get('stream') || '';
@@ -90,8 +92,31 @@ export function Colleges() {
     const source = selectedState
       ? colleges.filter((c) => c.state === selectedState)
       : colleges;
-    return Array.from(new Set(source.map((c) => c.district))).sort();
+    return Array.from(new Set(source.map((c) => c.district).filter(Boolean))).sort();
   }, [colleges, selectedState]);
+
+  const districtCounts = useMemo(() => {
+    const source = selectedState
+      ? colleges.filter((c) => c.state === selectedState)
+      : colleges;
+    return source.reduce((acc, item) => {
+      if (item.district) {
+        acc[item.district] = (acc[item.district] || 0) + 1;
+      }
+      return acc;
+    }, {});
+  }, [colleges, selectedState]);
+
+  const totalDistrictSourceCount = useMemo(() => {
+    if (!selectedState) return colleges.length;
+    return stateCounts[selectedState] || 0;
+  }, [colleges.length, selectedState, stateCounts]);
+
+  const filteredDrawerDistricts = useMemo(() => {
+    const q = districtSearch.trim().toLowerCase();
+    if (!q) return availableDistricts;
+    return availableDistricts.filter((d) => d.toLowerCase().includes(q));
+  }, [availableDistricts, districtSearch]);
 
   useEffect(() => {
     if (selectedDistrict && !availableDistricts.includes(selectedDistrict)) {
@@ -126,14 +151,10 @@ export function Colleges() {
     (selectedDistrict ? 1 : 0) +
     (selectedStream ? 1 : 0);
 
-  const triggerFilterTransition = () => {
-    setIsFiltering(true);
-    setTimeout(() => setIsFiltering(false), 150);
-  };
-
   const handleResetFilters = () => {
     setCollegeQuery('');
     setCourseQuery('');
+    setDistrictSearch('');
     setSelectedState('');
     setSelectedDistrict('');
     setSelectedStream('');
@@ -144,13 +165,11 @@ export function Colleges() {
   const handleStateChange = (value) => {
     setSelectedState(value);
     setVisibleCount(PAGE_SIZE);
-    triggerFilterTransition();
   };
 
   const handleDistrictChange = (value) => {
     setSelectedDistrict(value);
     setVisibleCount(PAGE_SIZE);
-    triggerFilterTransition();
   };
 
   const handleStreamChange = (value) => {
@@ -161,7 +180,6 @@ export function Colleges() {
     } else {
       setSearchParams({});
     }
-    triggerFilterTransition();
   };
 
   return (
@@ -211,7 +229,7 @@ export function Colleges() {
           {/* Top Search & Filter Trigger Bar */}
           <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-card space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="search-college-name"
                   className="block text-[11px] font-bold uppercase tracking-wider text-slate"
@@ -247,7 +265,7 @@ export function Colleges() {
                 </div>
               </div>
 
-              <div className="lg:col-span-4">
+              <div className="lg:col-span-3">
                 <label
                   htmlFor="search-course-name"
                   className="block text-[11px] font-bold uppercase tracking-wider text-slate"
@@ -283,6 +301,44 @@ export function Colleges() {
                 </div>
               </div>
 
+              {/* District Quick Filter */}
+              <div className="sm:col-span-2 lg:col-span-2">
+                <label
+                  htmlFor="top-filter-district"
+                  className="block text-[11px] font-bold uppercase tracking-wider text-slate"
+                >
+                  District
+                </label>
+                <div className="relative mt-1.5">
+                  <MapPin
+                    className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-teal"
+                    aria-hidden="true"
+                  />
+                  <select
+                    id="top-filter-district"
+                    value={selectedDistrict}
+                    onChange={(e) => handleDistrictChange(e.target.value)}
+                    aria-label="Filter by district"
+                    className={`w-full min-h-[44px] appearance-none rounded-xl border pl-9 pr-8 py-2 text-sm font-medium focus:bg-surface focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/15 cursor-pointer ${
+                      selectedDistrict
+                        ? 'border-teal bg-teal-soft/50 text-navy font-semibold'
+                        : 'border-border bg-soft/60 text-navy'
+                    }`}
+                  >
+                    <option value="">All Districts</option>
+                    {availableDistricts.map((district) => (
+                      <option key={district} value={district}>
+                        {district} ({districtCounts[district] || 0})
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown
+                    className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate"
+                    aria-hidden="true"
+                  />
+                </div>
+              </div>
+
               {/* Filters Sidebar Drawer Trigger + Count + Grid/List Switcher */}
               <div className="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between lg:justify-end gap-2.5">
                 <button
@@ -312,7 +368,7 @@ export function Colleges() {
 
                 {/* Desktop Grid / List Switcher */}
                 <div
-                  className="hidden lg:inline-flex rounded-xl border border-border bg-soft p-0.5"
+                  className="hidden lg:inline-flex rounded-xl border border-border bg-soft p-0.5 shrink-0"
                   role="group"
                   aria-label="View layout"
                 >
@@ -347,14 +403,40 @@ export function Colleges() {
             </div>
 
             {/* Active Filter Chips Summary */}
-            {(activeFilterCount > 0 || collegeQuery || courseQuery) && (
+            {(activeFilterCount > 0 || collegeQuery.trim() || courseQuery.trim()) && (
               <div className="pt-3 border-t border-border flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold text-slate">Active:</span>
+                {collegeQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCollegeQuery('');
+                      setVisibleCount(PAGE_SIZE);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer hover:bg-teal/15"
+                  >
+                    Name: {collegeQuery.trim()}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+                {courseQuery.trim() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCourseQuery('');
+                      setVisibleCount(PAGE_SIZE);
+                    }}
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer hover:bg-teal/15"
+                  >
+                    Course: {courseQuery.trim()}
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
                 {selectedState && (
                   <button
                     type="button"
                     onClick={() => handleStateChange('')}
-                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer hover:bg-teal/15"
                   >
                     {selectedState}
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -364,7 +446,7 @@ export function Colleges() {
                   <button
                     type="button"
                     onClick={() => handleDistrictChange('')}
-                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer hover:bg-teal/15"
                   >
                     {selectedDistrict}
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -374,7 +456,7 @@ export function Colleges() {
                   <button
                     type="button"
                     onClick={() => handleStreamChange('')}
-                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-full bg-teal-soft px-3 py-1 text-xs font-semibold text-teal cursor-pointer hover:bg-teal/15"
                   >
                     {selectedStream}
                     <X className="h-3 w-3" aria-hidden="true" />
@@ -392,7 +474,7 @@ export function Colleges() {
           </div>
 
           {/* Full-Width College Grid / List */}
-          {collegesLoading || isFiltering ? (
+          {collegesLoading ? (
             <LoadingState message="Loading college listings..." />
           ) : filteredColleges.length === 0 ? (
             <EmptyState
@@ -425,13 +507,20 @@ export function Colleges() {
               </div>
 
               {hasMore && (
-                <div className="pt-4 text-center">
+                <div className="pt-6 flex flex-col items-center gap-2.5 text-center">
+                  <p className="text-xs font-semibold text-slate tabular-nums">
+                    Showing {visibleColleges.length} of {filteredColleges.length} colleges
+                  </p>
                   <Button
-                    variant="outline"
+                    variant="navy"
                     size="lg"
                     onClick={() => setVisibleCount((prev) => prev + PAGE_SIZE)}
+                    className="w-full sm:w-auto px-7 shadow-card"
                   >
-                    Load More Colleges ({filteredColleges.length - visibleCount} remaining)
+                    <span>
+                      Load More Colleges ({filteredColleges.length - visibleCount} remaining)
+                    </span>
+                    <ChevronDown className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
                   </Button>
                 </div>
               )}
@@ -459,180 +548,286 @@ export function Colleges() {
         </div>
       </section>
 
-      {/* Slide-Over Right Filter Sidebar Drawer */}
-      {filtersOpen && (
-        <div
-          className="fixed inset-0 z-50 flex justify-end"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Filter Colleges"
-        >
+      {/* Slide-Over Right Filter Sidebar Drawer (Portalled to body for exact viewport placement) */}
+      {filtersOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
           <div
-            className="fixed inset-0 bg-navy/60 backdrop-blur-xs"
-            onClick={() => setFiltersOpen(false)}
-            aria-hidden="true"
-          />
+            className="fixed inset-0 z-50 flex justify-end"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Filter Colleges"
+          >
+            <div
+              className="fixed inset-0 bg-navy/60 backdrop-blur-xs"
+              onClick={() => setFiltersOpen(false)}
+              aria-hidden="true"
+            />
 
-          <aside className="animate-slide-in-right relative z-10 flex h-full w-[min(90vw,360px)] flex-col bg-surface shadow-2xl border-l border-border">
-            {/* Drawer Header */}
-            <div className="flex items-center justify-between px-5 py-4 bg-navy text-white">
-              <div className="flex items-center gap-2.5">
-                <SlidersHorizontal className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
-                <h2 className="font-heading text-base font-extrabold text-white">
-                  Filter Colleges
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => setFiltersOpen(false)}
-                aria-label="Close filter sidebar"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            {/* Scrollable Filter Sections */}
-            <div className="flex-1 overflow-y-auto p-5 space-y-6">
-              {/* State */}
-              <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
-                  State
-                </h3>
-                <div className="mt-2.5 space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleStateChange('')}
-                    className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                      selectedState === ''
-                        ? 'bg-navy text-white font-semibold'
-                        : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
-                    }`}
-                  >
-                    <span>All States</span>
-                    <span
-                      className={`text-xs tabular-nums ${
-                        selectedState === '' ? 'text-[#F5B942]' : 'text-slate'
-                      }`}
-                    >
-                      {colleges.length}
+            <aside className="animate-slide-in-right relative z-10 flex h-[100dvh] max-h-[100dvh] w-full max-w-[380px] flex-col bg-surface shadow-2xl border-l border-border">
+              {/* Drawer Header */}
+              <div className="flex shrink-0 items-center justify-between px-5 py-4 bg-navy text-white">
+                <div className="flex items-center gap-2.5">
+                  <SlidersHorizontal className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
+                  <h2 className="font-heading text-base font-extrabold text-white">
+                    Filter Colleges
+                  </h2>
+                  {activeFilterCount > 0 && (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#F5B942] px-1.5 text-[11px] font-bold text-[#0F1F3D] tabular-nums">
+                      {activeFilterCount}
                     </span>
-                  </button>
-                  {STATES.map((state) => (
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setFiltersOpen(false)}
+                  aria-label="Close filter sidebar"
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white hover:bg-white/20 transition-colors cursor-pointer"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              {/* Scrollable Filter Sections */}
+              <div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-6">
+                {/* State */}
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
+                      State
+                    </h3>
+                    {selectedState && (
+                      <button
+                        type="button"
+                        onClick={() => handleStateChange('')}
+                        className="text-xs font-semibold text-teal hover:text-navy cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2.5 space-y-1.5">
                     <button
-                      key={state}
                       type="button"
-                      onClick={() => handleStateChange(state)}
+                      onClick={() => handleStateChange('')}
                       className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                        selectedState === state
-                          ? 'bg-navy text-white font-semibold'
+                        selectedState === ''
+                          ? 'bg-navy text-white font-semibold shadow-2xs'
                           : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
                       }`}
                     >
-                      <span>{state}</span>
+                      <span>All States</span>
                       <span
                         className={`text-xs tabular-nums ${
-                          selectedState === state ? 'text-[#F5B942]' : 'text-slate'
+                          selectedState === '' ? 'text-[#F5B942] font-bold' : 'text-slate'
                         }`}
                       >
-                        {stateCounts[state] || 0}
+                        {colleges.length}
                       </span>
                     </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* District */}
-              <div className="pt-5 border-t border-border">
-                <label
-                  htmlFor="drawer-district"
-                  className="block text-xs font-bold uppercase tracking-wider text-navy"
-                >
-                  District
-                </label>
-                <div className="relative mt-2.5">
-                  <select
-                    id="drawer-district"
-                    value={selectedDistrict}
-                    onChange={(e) => handleDistrictChange(e.target.value)}
-                    className="w-full min-h-[44px] appearance-none rounded-xl border border-border bg-soft pl-3.5 pr-9 py-2.5 text-sm font-medium text-navy focus:bg-surface focus:border-teal focus:outline-none cursor-pointer"
-                  >
-                    <option value="">All Districts</option>
-                    {availableDistricts.map((district) => (
-                      <option key={district} value={district}>
-                        {district}
-                      </option>
+                    {STATES.map((state) => (
+                      <button
+                        key={state}
+                        type="button"
+                        onClick={() => handleStateChange(state)}
+                        className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                          selectedState === state
+                            ? 'bg-navy text-white font-semibold shadow-2xs'
+                            : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
+                        }`}
+                      >
+                        <span>{state}</span>
+                        <span
+                          className={`text-xs tabular-nums ${
+                            selectedState === state ? 'text-[#F5B942] font-bold' : 'text-slate'
+                          }`}
+                        >
+                          {stateCounts[state] || 0}
+                        </span>
+                      </button>
                     ))}
-                  </select>
-                  <ChevronDown
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate"
-                    aria-hidden="true"
-                  />
+                  </div>
                 </div>
-              </div>
 
-              {/* Academic Stream */}
-              <div className="pt-5 border-t border-border">
-                <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
-                  Academic Stream
-                </h3>
-                <div className="mt-2.5 space-y-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleStreamChange('')}
-                    className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                      selectedStream === ''
-                        ? 'bg-teal text-white font-semibold'
-                        : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
-                    }`}
-                  >
-                    <span>All Streams</span>
-                    <span className="text-xs tabular-nums">{colleges.length}</span>
-                  </button>
-                  {STREAMS.map((stream) => (
+                {/* District Wise Filter */}
+                <div className="pt-5 border-t border-border">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
+                      District ({availableDistricts.length})
+                    </h3>
+                    {selectedDistrict && (
+                      <button
+                        type="button"
+                        onClick={() => handleDistrictChange('')}
+                        className="text-xs font-semibold text-teal hover:text-navy cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+
+                  {availableDistricts.length > 6 && (
+                    <div className="relative mt-2.5">
+                      <Search
+                        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-teal"
+                        aria-hidden="true"
+                      />
+                      <input
+                        type="text"
+                        value={districtSearch}
+                        onChange={(e) => setDistrictSearch(e.target.value)}
+                        placeholder="Find district..."
+                        aria-label="Filter district list"
+                        className="w-full min-h-[38px] rounded-xl border border-border bg-soft pl-8 pr-8 py-1.5 text-xs font-medium text-navy placeholder:text-slate-light focus:bg-surface focus:border-teal focus:outline-none"
+                      />
+                      {districtSearch && (
+                        <button
+                          type="button"
+                          onClick={() => setDistrictSearch('')}
+                          aria-label="Clear district search"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-slate hover:text-navy cursor-pointer"
+                        >
+                          <X className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  <div className="mt-2.5 max-h-60 overflow-y-auto pr-1 space-y-1.5">
                     <button
-                      key={stream}
                       type="button"
-                      onClick={() => handleStreamChange(stream)}
+                      onClick={() => handleDistrictChange('')}
                       className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                        selectedStream === stream
-                          ? 'bg-teal text-white font-semibold'
+                        selectedDistrict === ''
+                          ? 'bg-navy text-white font-semibold shadow-2xs'
                           : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
                       }`}
                     >
-                      <span className="truncate pr-2">{stream}</span>
-                      <span className="text-xs tabular-nums shrink-0">
-                        {streamCounts[stream] || 0}
+                      <span>All Districts</span>
+                      <span
+                        className={`text-xs tabular-nums ${
+                          selectedDistrict === '' ? 'text-[#F5B942] font-bold' : 'text-slate'
+                        }`}
+                      >
+                        {totalDistrictSourceCount}
                       </span>
                     </button>
-                  ))}
+                    {filteredDrawerDistricts.length === 0 ? (
+                      <p className="px-2 py-2 text-xs text-slate">
+                        No matching districts found.
+                      </p>
+                    ) : (
+                      filteredDrawerDistricts.map((district) => (
+                        <button
+                          key={district}
+                          type="button"
+                          onClick={() => handleDistrictChange(district)}
+                          className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                            selectedDistrict === district
+                              ? 'bg-navy text-white font-semibold shadow-2xs'
+                              : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
+                          }`}
+                        >
+                          <span className="truncate pr-2">{district}</span>
+                          <span
+                            className={`text-xs tabular-nums shrink-0 ${
+                              selectedDistrict === district
+                                ? 'text-[#F5B942] font-bold'
+                                : 'text-slate'
+                            }`}
+                          >
+                            {districtCounts[district] || 0}
+                          </span>
+                        </button>
+                      ))
+                    )}
+                  </div>
+                </div>
+
+                {/* Academic Stream */}
+                <div className="pt-5 border-t border-border">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-navy">
+                      Academic Stream
+                    </h3>
+                    {selectedStream && (
+                      <button
+                        type="button"
+                        onClick={() => handleStreamChange('')}
+                        className="text-xs font-semibold text-teal hover:text-navy cursor-pointer"
+                      >
+                        Reset
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2.5 space-y-1.5">
+                    <button
+                      type="button"
+                      onClick={() => handleStreamChange('')}
+                      className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                        selectedStream === ''
+                          ? 'bg-navy text-white font-semibold shadow-2xs'
+                          : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
+                      }`}
+                    >
+                      <span>All Streams</span>
+                      <span
+                        className={`text-xs tabular-nums ${
+                          selectedStream === '' ? 'text-[#F5B942] font-bold' : 'text-slate'
+                        }`}
+                      >
+                        {colleges.length}
+                      </span>
+                    </button>
+                    {STREAMS.map((stream) => (
+                      <button
+                        key={stream}
+                        type="button"
+                        onClick={() => handleStreamChange(stream)}
+                        className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                          selectedStream === stream
+                            ? 'bg-navy text-white font-semibold shadow-2xs'
+                            : 'bg-soft text-navy hover:bg-teal-soft hover:text-teal'
+                        }`}
+                      >
+                        <span className="truncate pr-2">{stream}</span>
+                        <span
+                          className={`text-xs tabular-nums shrink-0 ${
+                            selectedStream === stream ? 'text-[#F5B942] font-bold' : 'text-slate'
+                          }`}
+                        >
+                          {streamCounts[stream] || 0}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
-            </div>
 
-            {/* Sticky Drawer Footer */}
-            <div className="border-t border-border bg-soft p-4 space-y-2.5">
-              <Button
-                variant="primary"
-                size="lg"
-                className="w-full"
-                onClick={() => setFiltersOpen(false)}
-              >
-                Show {filteredColleges.length} Colleges
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                className="w-full"
-                onClick={handleResetFilters}
-              >
-                <RotateCcw className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                Reset All Filters
-              </Button>
-            </div>
-          </aside>
-        </div>
-      )}
+              {/* Sticky Drawer Footer */}
+              <div className="shrink-0 border-t border-border bg-soft p-4 space-y-2">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  className="w-full"
+                  onClick={() => setFiltersOpen(false)}
+                >
+                  Show {filteredColleges.length} Colleges
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="w-full"
+                  onClick={handleResetFilters}
+                >
+                  <RotateCcw className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
+                  Reset All Filters
+                </Button>
+              </div>
+            </aside>
+          </div>,
+          document.body
+        )}
 
       <CollegeModal
         college={selectedCollege}

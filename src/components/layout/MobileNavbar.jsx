@@ -2,11 +2,13 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { ArrowRight, ChevronRight, Mail, Phone, X } from 'lucide-react';
 import adzuraLogo from '../../assets/adzura-logo.jpg';
-import { COMPANY_INFO, NAV_LINKS } from '../../data/company';
+import { NAV_LINKS } from '../../data/company';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { Button } from '../common/Button';
 
 export function MobileNavbar({ isOpen, onClose }) {
   const location = useLocation();
+  const companyInfo = useCompanyInfo();
 
   useEffect(() => {
     if (!isOpen) return;
@@ -112,28 +114,28 @@ export function MobileNavbar({ isOpen, onClose }) {
           </Button>
 
           <div className="space-y-2 text-xs text-slate">
-            <p className="font-bold text-navy">{COMPANY_INFO.counsellor.displayName}</p>
+            <p className="font-bold text-navy">{companyInfo.counsellor.displayName}</p>
             <div className="flex flex-wrap gap-3 tabular-nums">
               <a
-                href={COMPANY_INFO.contacts.primaryPhoneHref}
+                href={companyInfo.contacts.primaryPhoneHref}
                 className="inline-flex items-center gap-1.5 text-navy font-medium hover:text-teal"
               >
                 <Phone className="h-3.5 w-3.5 text-teal" aria-hidden="true" />
-                {COMPANY_INFO.contacts.primaryPhone}
+                {companyInfo.contacts.primaryPhone}
               </a>
               <a
-                href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                href={companyInfo.contacts.secondaryPhoneHref}
                 className="inline-flex items-center gap-1.5 text-navy font-medium hover:text-teal"
               >
-                {COMPANY_INFO.contacts.secondaryPhone}
+                {companyInfo.contacts.secondaryPhone}
               </a>
             </div>
             <a
-              href={COMPANY_INFO.contacts.emailHref}
+              href={companyInfo.contacts.emailHref}
               className="flex items-center gap-1.5 text-slate hover:text-teal break-words"
             >
               <Mail className="h-3.5 w-3.5 text-teal shrink-0" aria-hidden="true" />
-              {COMPANY_INFO.contacts.email}
+              {companyInfo.contacts.email}
             </a>
           </div>
         </div>

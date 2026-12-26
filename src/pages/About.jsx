@@ -6,7 +6,7 @@ import { DarkHeroShell } from '../components/common/DarkHeroShell';
 import { Reveal } from '../components/common/Reveal';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../config/media';
-import { COMPANY_INFO } from '../data/company';
+import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const OUR_APPROACH = [
@@ -43,10 +43,13 @@ const OUR_APPROACH = [
 ];
 
 export function About() {
+  const companyInfo = useCompanyInfo();
+
   useDocumentMeta({
     title: 'About Us',
     description:
       'Learn about Adzura Educational Service, our student-first approach, and our educational counsellor Vijay, M.Sc., B.Ed.',
+    canonicalPath: '/about',
   });
 
   const studyUrl = resolveMediaUrl(MEDIA_ASSETS.studyLibrary);
@@ -117,7 +120,7 @@ export function About() {
                   Helping Students &amp; Parents Navigate Admissions Without Confusion
                 </h2>
                 <p className="text-sm sm:text-base text-slate leading-relaxed">
-                  {COMPANY_INFO.description}
+                  {companyInfo.description}
                 </p>
                 <p className="text-sm sm:text-base text-slate leading-relaxed">
                   We do not make unverified claims or push one-size-fits-all choices. Instead, we help students weigh their academic strengths, compare courses honestly, and verify official requirements.

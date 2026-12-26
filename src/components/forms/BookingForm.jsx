@@ -1,8 +1,14 @@
 import { useState } from 'react';
-import { CalendarCheck2, CheckCircle2, RotateCcw } from 'lucide-react';
+import { CalendarCheck2, CheckCircle2, ExternalLink, MessageCircle, RotateCcw } from 'lucide-react';
 import { BOOKING_COURSE_OPTIONS, STATES } from '../../data/courses';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { submitCounsellingBooking } from '../../services/firebaseService';
 import { validateBookingForm } from '../../utils/validation';
+import {
+  buildBookingWhatsAppNotification,
+  buildWhatsAppChatUrl,
+  openWhatsAppNotification,
+} from '../../utils/whatsapp';
 import { Button } from '../common/Button';
 
 const INITIAL_BOOKING = {
@@ -34,6 +40,7 @@ const TIME_PREFERENCES = [
 ];
 
 export function BookingForm({ initialCourse = '', initialState = '', initialPurpose = '' }) {
+  const companyInfo = useCompanyInfo();
   const [formData, setFormData] = useState({
     ...INITIAL_BOOKING,
     preferredCourse: initialCourse,
@@ -44,6 +51,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [bookingPreview, setBookingPreview] = useState(null);
+  const [whatsAppNotice, setWhatsAppNotice] = useState(null);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -68,11 +76,24 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
     setSubmitError('');
     try {
       await submitCounsellingBooking(formData);
+      const adminPhone =
+        companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone;
+      const waMessage = buildBookingWhatsAppNotification(formData);
+      const waUrl = buildWhatsAppChatUrl(adminPhone, waMessage);
+      const launchResult = openWhatsAppNotification(waUrl);
+
       setBookingPreview({ ...formData });
+      setWhatsAppNotice({
+        url: launchResult.url,
+        opened: launchResult.opened,
+        message: waMessage,
+        adminPhone,
+      });
       setErrors({});
     } catch (err) {
       setSubmitError(
-        err?.message || 'Unable to submit booking right now. Please call us directly at +91 91599 40109.'
+        err?.message ||
+          `Unable to submit booking right now. Please call us directly at ${companyInfo.contacts.primaryPhone}.`
       );
     } finally {
       setSubmitting(false);
@@ -84,6 +105,7 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
     setErrors({});
     setSubmitError('');
     setBookingPreview(null);
+    setWhatsAppNotice(null);
   };
 
   const inputClass = (field) =>
@@ -107,10 +129,25 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           Counselling Request Submitted
         </h3>
         <p className="mt-2 text-sm text-slate leading-relaxed">
-          Thank you for booking a session with Adzura Educational Service. Your request summary is confirmed below. For immediate scheduling, call{' '}
-          <strong className="text-navy">+91 91599 40109</strong> or email{' '}
-          <strong className="text-navy">adzuraeducationalservice@gmail.com</strong>.
+          Thank you for booking a session with Adzura Educational Service. Your request has been saved and a WhatsApp notification message has been prepared for our counsellor (
+          <strong className="text-navy">{whatsAppNotice?.adminPhone || companyInfo.contacts.primaryPhone}</strong>).
         </p>
+
+        {whatsAppNotice && (
+          <div className="mt-5 rounded-2xl border border-[#BFE6D1] bg-[#F2FBF6] p-4 space-y-3">
+            <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#115E3B]">
+              <MessageCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#15803D]" aria-hidden="true" />
+              <p>
+                {whatsAppNotice.opened
+                  ? 'WhatsApp opened automatically with your counselling details. Tap Send inside WhatsApp to deliver your notification.'
+                  : 'Your browser prevented WhatsApp from opening automatically. Tap the button below to open WhatsApp and send your notification directly to our counsellor.'}
+              </p>
+            </div>
+            <pre className="whitespace-pre-wrap rounded-xl border border-[#D8EFE2] bg-white px-3.5 py-2.5 font-sans text-xs text-navy leading-relaxed">
+              {whatsAppNotice.message}
+            </pre>
+          </div>
+        )}
 
         <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-soft p-5 border border-border text-sm">
           <div>
@@ -157,7 +194,20 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           </div>
         </dl>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {whatsAppNotice?.url && (
+            <Button
+              href={whatsAppNotice.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+              className="w-full sm:w-auto !bg-[#15803D] !text-white hover:!bg-[#166534]"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Send on WhatsApp Now
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          )}
           <Button variant="outline" size="lg" onClick={handleReset} className="w-full sm:w-auto">
             <RotateCcw className="h-4 w-4 text-teal" aria-hidden="true" />
             Submit Another Request
@@ -397,6 +447,13 @@ export function BookingForm({ initialCourse = '', initialState = '', initialPurp
           {submitError}
         </p>
       )}
+
+      <p className="flex items-center gap-2 text-xs text-slate">
+        <MessageCircle className="h-3.5 w-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+        <span>
+          Submitting saves your booking and automatically prepares a WhatsApp notification for our counsellor.
+        </span>
+      </p>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2">
         <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full sm:w-auto">

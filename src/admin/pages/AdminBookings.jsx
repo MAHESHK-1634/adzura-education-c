@@ -122,10 +122,10 @@ export function AdminBookings() {
           onChange={setSearch}
           placeholder="Search student, parent, or mobile..."
           ariaLabel="Search counselling bookings"
-          className="md:col-span-5"
+          className="md:col-span-4"
         />
 
-        <div className="md:col-span-4 flex items-center gap-1.5 overflow-x-auto pb-0.5">
+        <div className="md:col-span-5 flex flex-wrap items-center gap-1.5">
           {BOOKING_STATUSES.map((status) => (
             <button
               key={status}

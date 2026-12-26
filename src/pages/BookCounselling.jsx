@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 import { Reveal } from '../components/common/Reveal';
 import { SectionHeading } from '../components/common/SectionHeading';
 import { BookingForm } from '../components/forms/BookingForm';
-import { COMPANY_INFO } from '../data/company';
+import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function BookCounselling() {
@@ -13,6 +13,7 @@ export function BookCounselling() {
       'Schedule an educational counselling request with Adzura Educational Service for Class 12 course and college guidance.',
   });
 
+  const companyInfo = useCompanyInfo();
   const location = useLocation();
   const routeState = location.state || {};
 
@@ -44,32 +45,32 @@ export function BookCounselling() {
                   <h2 className="text-xl font-bold text-surface">Direct Counsellor Support</h2>
                   <p className="mt-2 text-sm text-footer-text leading-relaxed">
                     Prefer speaking directly before booking? Reach out to{' '}
-                    <strong className="text-surface">{COMPANY_INFO.counsellor.displayName}</strong>{' '}
+                    <strong className="text-surface">{companyInfo.counsellor.displayName}</strong>{' '}
                     using the confirmed contact details below.
                   </p>
                 </div>
 
                 <div className="space-y-3 pt-2 border-t border-surface/15 text-sm">
                   <a
-                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    href={companyInfo.contacts.primaryPhoneHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>{COMPANY_INFO.contacts.primaryPhone}</span>
+                    <span>{companyInfo.contacts.primaryPhone}</span>
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    href={companyInfo.contacts.secondaryPhoneHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>{COMPANY_INFO.contacts.secondaryPhone}</span>
+                    <span>{companyInfo.contacts.secondaryPhone}</span>
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.emailHref}
+                    href={companyInfo.contacts.emailHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors break-all"
                   >
                     <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>{COMPANY_INFO.contacts.email}</span>
+                    <span>{companyInfo.contacts.email}</span>
                   </a>
                 </div>
               </div>

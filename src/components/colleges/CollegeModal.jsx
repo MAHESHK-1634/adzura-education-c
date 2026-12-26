@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AlertCircle, ArrowUpRight, CheckCircle2, MapPin, X } from 'lucide-react';
 import { resolveMediaUrl } from '../../config/media';
 import { Button } from '../common/Button';
@@ -17,11 +18,11 @@ export function CollegeModal({ college, onClose }) {
     };
   }, [college, onClose]);
 
-  if (!college) return null;
+  if (!college || typeof document === 'undefined') return null;
 
   const imageUrl = resolveMediaUrl(college.image);
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
       role="dialog"
@@ -143,6 +144,7 @@ export function CollegeModal({ college, onClose }) {
           </div>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

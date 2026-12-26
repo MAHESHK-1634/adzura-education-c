@@ -6,11 +6,12 @@ import {
   ShieldCheck,
   UserRound,
 } from 'lucide-react';
-import { COMPANY_INFO } from '../../data/company';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../../config/media';
 import { Button } from '../common/Button';
 
 export function CounsellorProfile() {
+  const companyInfo = useCompanyInfo();
   const portraitUrl = resolveMediaUrl(MEDIA_ASSETS.counsellorPortrait);
 
   return (
@@ -40,10 +41,10 @@ export function CounsellorProfile() {
                 <UserRound className="h-11 w-11" aria-hidden="true" />
               </div>
               <p className="mt-5 font-heading text-2xl font-extrabold text-white">
-                {COMPANY_INFO.counsellor.name}
+                {companyInfo.counsellor.name}
               </p>
               <p className="mt-1 text-xs font-bold uppercase tracking-[0.18em] text-[#F5B942]">
-                {COMPANY_INFO.counsellor.qualification}
+                {companyInfo.counsellor.qualification}
               </p>
               <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/12 px-3.5 py-1 text-[11px] font-semibold text-white border border-white/20">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#F5B942]" aria-hidden="true" />
@@ -62,10 +63,10 @@ export function CounsellorProfile() {
             </div>
 
             <h3 className="mt-4 text-2xl sm:text-3xl font-extrabold text-navy">
-              {COMPANY_INFO.counsellor.displayName}
+              {companyInfo.counsellor.displayName}
             </h3>
             <p className="mt-1 text-sm font-semibold text-teal">
-              {COMPANY_INFO.counsellor.role} — {COMPANY_INFO.name}
+              {companyInfo.counsellor.role} — {companyInfo.name}
             </p>
 
             <p className="mt-4 text-sm sm:text-base text-slate leading-relaxed">
@@ -75,38 +76,38 @@ export function CounsellorProfile() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
             <a
-              href={COMPANY_INFO.contacts.primaryPhoneHref}
+              href={companyInfo.contacts.primaryPhoneHref}
               className="group flex items-center gap-3 rounded-2xl border border-[#CBE5E7] bg-[#EFF8F8] px-4 py-3 text-sm font-semibold text-navy hover:border-teal hover:bg-teal-soft transition-colors"
             >
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal text-white">
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="group-hover:text-teal transition-colors">
-                {COMPANY_INFO.contacts.primaryPhone}
+                {companyInfo.contacts.primaryPhone}
               </span>
             </a>
 
             <a
-              href={COMPANY_INFO.contacts.secondaryPhoneHref}
+              href={companyInfo.contacts.secondaryPhoneHref}
               className="group flex items-center gap-3 rounded-2xl border border-[#CBE5E7] bg-[#EFF8F8] px-4 py-3 text-sm font-semibold text-navy hover:border-teal hover:bg-teal-soft transition-colors"
             >
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-teal text-white">
                 <Phone className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="group-hover:text-teal transition-colors">
-                {COMPANY_INFO.contacts.secondaryPhone}
+                {companyInfo.contacts.secondaryPhone}
               </span>
             </a>
 
             <a
-              href={COMPANY_INFO.contacts.emailHref}
+              href={companyInfo.contacts.emailHref}
               className="group sm:col-span-2 flex min-w-0 items-center gap-3 rounded-2xl border border-[#F3DFB1] bg-[#FEF9EC] px-4 py-3 text-xs sm:text-sm font-semibold text-navy hover:border-[#D9A441] transition-colors break-all sm:break-normal"
             >
               <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#F5B942] text-[#0F1F3D]">
                 <Mail className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 group-hover:text-teal transition-colors">
-                {COMPANY_INFO.contacts.email}
+                {companyInfo.contacts.email}
               </span>
             </a>
           </div>

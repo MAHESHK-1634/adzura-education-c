@@ -19,9 +19,9 @@ import { AdmissionTimeline } from '../components/home/AdmissionTimeline';
 import { HeroSection } from '../components/home/HeroSection';
 import { ServiceCard } from '../components/home/ServiceCard';
 import { MEDIA_ASSETS, resolveMediaUrl } from '../config/media';
-import { COMPANY_INFO } from '../data/company';
 import { SERVICES } from '../data/services';
 import { useColleges } from '../hooks/useColleges';
+import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 const INTRO_HIGHLIGHTS = [
@@ -40,10 +40,12 @@ const INTRO_HIGHLIGHTS = [
 ];
 
 export function Home() {
+  const companyInfo = useCompanyInfo();
   useDocumentMeta({
     title: 'College Admission Guidance & Educational Consultancy',
     description:
       'Adzura Educational Service helps Class 12 students and parents explore colleges, calculate TNEA engineering cutoffs, and navigate higher education admissions.',
+    canonicalPath: '/',
   });
 
   const [previewCollege, setPreviewCollege] = useState(null);
@@ -77,7 +79,7 @@ export function Home() {
                 <SectionHeading
                   eyebrow="Introduction"
                   title="Thoughtful Admission Planning After Class 12"
-                  description={COMPANY_INFO.description}
+                  description={companyInfo.description}
                 />
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2 reveal-stagger">
@@ -374,7 +376,6 @@ export function Home() {
       {/* 8. Final CTA */}
       <CTASection
         bgClass="bg-soft"
-        title="Let's Find the Right Path for Your Future."
         primaryLabel="Book Counselling"
         secondaryLabel="Contact Adzura"
       />

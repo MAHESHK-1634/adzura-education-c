@@ -14,15 +14,34 @@ import { EmptyState } from '../components/common/EmptyState';
 import { Reveal } from '../components/common/Reveal';
 import { FAQAccordion } from '../components/guide/FAQAccordion';
 import { MEDIA_ASSETS } from '../config/media';
-import { COMPANY_INFO } from '../data/company';
 import { FAQS } from '../data/faqs';
+import { useCompanyInfo } from '../hooks/useCompanyInfo';
 import { useDocumentMeta } from '../hooks/useDocumentMeta';
 
 export function FAQs() {
+  const companyInfo = useCompanyInfo();
+  const faqSchema = useMemo(
+    () => ({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
+        },
+      })),
+    }),
+    []
+  );
+
   useDocumentMeta({
     title: 'FAQs',
     description:
       'Clear answers to common questions about TNEA engineering cutoffs, required admission documents, scholarships, campus visits, and counselling with Adzura Educational Service.',
+    canonicalPath: '/faqs',
+    jsonLd: faqSchema,
   });
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -78,11 +97,11 @@ export function FAQs() {
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Button>
               <a
-                href={COMPANY_INFO.contacts.primaryPhoneHref}
+                href={companyInfo.contacts.primaryPhoneHref}
                 className="inline-flex min-h-[48px] items-center justify-center sm:justify-start gap-2 px-2 text-sm font-semibold text-white/95 hover:text-[#F5B942] transition-colors tabular-nums"
               >
                 <Phone className="h-4 w-4 text-[#F5B942]" aria-hidden="true" />
-                <span>Call {COMPANY_INFO.contacts.primaryPhone}</span>
+                <span>Call {companyInfo.contacts.primaryPhone}</span>
               </a>
             </div>
           </>
@@ -109,31 +128,31 @@ export function FAQs() {
                   </h2>
                   <p className="mt-2 text-sm text-footer-text leading-relaxed">
                     Have a specific question about your Class 12 marks or college shortlist? Speak with{' '}
-                    <strong className="text-surface">{COMPANY_INFO.counsellor.displayName}</strong>.
+                    <strong className="text-surface">{companyInfo.counsellor.displayName}</strong>.
                   </p>
                 </div>
 
                 <div className="space-y-2.5 pt-3 border-t border-surface/15 text-sm tabular-nums">
                   <a
-                    href={COMPANY_INFO.contacts.primaryPhoneHref}
+                    href={companyInfo.contacts.primaryPhoneHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>{COMPANY_INFO.contacts.primaryPhone}</span>
+                    <span>{companyInfo.contacts.primaryPhone}</span>
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.secondaryPhoneHref}
+                    href={companyInfo.contacts.secondaryPhoneHref}
                     className="flex items-center gap-2.5 text-surface/90 hover:text-gold transition-colors"
                   >
                     <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span>{COMPANY_INFO.contacts.secondaryPhone}</span>
+                    <span>{companyInfo.contacts.secondaryPhone}</span>
                   </a>
                   <a
-                    href={COMPANY_INFO.contacts.emailHref}
+                    href={companyInfo.contacts.emailHref}
                     className="flex min-w-0 items-center gap-2.5 text-surface/90 hover:text-gold transition-colors break-all sm:break-normal"
                   >
                     <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-                    <span className="min-w-0">{COMPANY_INFO.contacts.email}</span>
+                    <span className="min-w-0">{companyInfo.contacts.email}</span>
                   </a>
                 </div>
 

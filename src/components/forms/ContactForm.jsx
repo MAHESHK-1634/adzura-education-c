@@ -3,7 +3,9 @@ import {
   BookOpen,
   CheckCircle2,
   ChevronDown,
+  ExternalLink,
   Mail,
+  MessageCircle,
   MessageSquare,
   Phone,
   RotateCcw,
@@ -11,8 +13,14 @@ import {
   User,
 } from 'lucide-react';
 import { BOOKING_COURSE_OPTIONS } from '../../data/courses';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 import { submitContactEnquiry } from '../../services/firebaseService';
 import { validateContactForm } from '../../utils/validation';
+import {
+  buildContactWhatsAppNotification,
+  buildWhatsAppChatUrl,
+  openWhatsAppNotification,
+} from '../../utils/whatsapp';
 import { Button } from '../common/Button';
 
 const INITIAL_CONTACT = {
@@ -39,6 +47,7 @@ const QUICK_TOPICS = [
 ];
 
 export function ContactForm({ defaultCourse = '' }) {
+  const companyInfo = useCompanyInfo();
   const [formData, setFormData] = useState({
     ...INITIAL_CONTACT,
     courseInterest: defaultCourse,
@@ -47,6 +56,7 @@ export function ContactForm({ defaultCourse = '' }) {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
   const [submittedRecord, setSubmittedRecord] = useState(null);
+  const [whatsAppNotice, setWhatsAppNotice] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -78,11 +88,24 @@ export function ContactForm({ defaultCourse = '' }) {
     setSubmitError('');
     try {
       await submitContactEnquiry(formData);
+      const adminPhone =
+        companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone;
+      const waMessage = buildContactWhatsAppNotification(formData);
+      const waUrl = buildWhatsAppChatUrl(adminPhone, waMessage);
+      const launchResult = openWhatsAppNotification(waUrl);
+
       setSubmittedRecord({ ...formData });
+      setWhatsAppNotice({
+        url: launchResult.url,
+        opened: launchResult.opened,
+        message: waMessage,
+        adminPhone,
+      });
       setErrors({});
     } catch (err) {
       setSubmitError(
-        err?.message || 'Unable to send message right now. Please call us at +91 91599 40109.'
+        err?.message ||
+          `Unable to send message right now. Please call us at ${companyInfo.contacts.primaryPhone}.`
       );
     } finally {
       setSubmitting(false);
@@ -94,6 +117,7 @@ export function ContactForm({ defaultCourse = '' }) {
     setErrors({});
     setSubmitError('');
     setSubmittedRecord(null);
+    setWhatsAppNotice(null);
   };
 
   const inputClass = (field, withIcon = true) =>
@@ -119,10 +143,26 @@ export function ContactForm({ defaultCourse = '' }) {
           Enquiry Received
         </h3>
         <p className="mt-2 text-sm text-slate leading-relaxed">
-          Thank you, <strong className="text-navy">{submittedRecord.fullName}</strong>. Our educational counsellor will review your message shortly. For immediate assistance, please call or email Adzura Educational Service directly.
+          Thank you, <strong className="text-navy">{submittedRecord.fullName}</strong>. Your enquiry has been saved and a WhatsApp notification message has been prepared for our counsellor ({whatsAppNotice?.adminPhone}).
         </p>
 
-        <dl className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-soft p-4 border border-border text-sm">
+        {whatsAppNotice && (
+          <div className="mt-5 rounded-2xl border border-[#BFE6D1] bg-[#F2FBF6] p-4 space-y-3">
+            <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#115E3B]">
+              <MessageCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#15803D]" aria-hidden="true" />
+              <p>
+                {whatsAppNotice.opened
+                  ? 'WhatsApp was opened automatically with your enquiry details. Tap Send inside WhatsApp to deliver your notification.'
+                  : 'Your browser prevented WhatsApp from opening automatically. Tap the button below to open WhatsApp and send your notification directly to our counsellor.'}
+              </p>
+            </div>
+            <pre className="whitespace-pre-wrap rounded-xl border border-[#D8EFE2] bg-white px-3.5 py-2.5 font-sans text-xs text-navy leading-relaxed">
+              {whatsAppNotice.message}
+            </pre>
+          </div>
+        )}
+
+        <dl className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 rounded-2xl bg-soft p-4 border border-border text-sm">
           <div>
             <dt className="text-slate">Mobile Number</dt>
             <dd className="font-semibold text-navy tabular-nums">
@@ -143,7 +183,20 @@ export function ContactForm({ defaultCourse = '' }) {
           </div>
         </dl>
 
-        <div className="mt-6">
+        <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+          {whatsAppNotice?.url && (
+            <Button
+              href={whatsAppNotice.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              size="lg"
+              className="w-full sm:w-auto !bg-[#15803D] !text-white hover:!bg-[#166534]"
+            >
+              <MessageCircle className="h-4 w-4" aria-hidden="true" />
+              Send on WhatsApp Now
+              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+            </Button>
+          )}
           <Button variant="outline" size="lg" onClick={handleReset} className="w-full sm:w-auto">
             <RotateCcw className="h-4 w-4 text-teal" aria-hidden="true" />
             Send Another Message
@@ -324,6 +377,13 @@ export function ContactForm({ defaultCourse = '' }) {
           {submitError}
         </p>
       )}
+
+      <p className="flex items-center gap-2 text-xs text-slate">
+        <MessageCircle className="h-3.5 w-3.5 text-[#15803D] shrink-0" aria-hidden="true" />
+        <span>
+          Submitting saves your enquiry and automatically prepares a WhatsApp notification to our counsellor.
+        </span>
+      </p>
 
       <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
         <Button type="submit" variant="primary" size="lg" disabled={submitting} className="w-full sm:w-auto">

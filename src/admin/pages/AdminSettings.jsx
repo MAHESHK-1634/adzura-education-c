@@ -14,10 +14,14 @@ export function AdminSettings() {
   const { companyInfo, saveCompanyProfile, adminUser, logoutAdmin } = useAdminData();
   const [form, setForm] = useState({
     name: companyInfo.name,
+    tagline: companyInfo.tagline || '',
+    taglineTamil: companyInfo.taglineTamil || '',
     counsellorName: companyInfo.counsellor.name,
     qualification: companyInfo.counsellor.qualification,
     primaryPhone: companyInfo.contacts.primaryPhone,
     secondaryPhone: companyInfo.contacts.secondaryPhone,
+    whatsappPhone:
+      companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone,
     email: companyInfo.contacts.email,
     description: companyInfo.description,
     shortIntro: companyInfo.shortIntro,
@@ -29,10 +33,14 @@ export function AdminSettings() {
   useEffect(() => {
     setForm({
       name: companyInfo.name,
+      tagline: companyInfo.tagline || '',
+      taglineTamil: companyInfo.taglineTamil || '',
       counsellorName: companyInfo.counsellor.name,
       qualification: companyInfo.counsellor.qualification,
       primaryPhone: companyInfo.contacts.primaryPhone,
       secondaryPhone: companyInfo.contacts.secondaryPhone,
+      whatsappPhone:
+        companyInfo.contacts.whatsappPhone || companyInfo.contacts.primaryPhone,
       email: companyInfo.contacts.email,
       description: companyInfo.description,
       shortIntro: companyInfo.shortIntro,
@@ -47,6 +55,8 @@ export function AdminSettings() {
       await saveCompanyProfile({
         ...companyInfo,
         name: form.name.trim(),
+        tagline: form.tagline.trim() || companyInfo.tagline,
+        taglineTamil: form.taglineTamil.trim() || companyInfo.taglineTamil,
         counsellor: {
           ...companyInfo.counsellor,
           name: form.counsellorName.trim(),
@@ -59,6 +69,7 @@ export function AdminSettings() {
           primaryPhoneHref: `tel:${form.primaryPhone.replace(/\s+/g, '')}`,
           secondaryPhone: form.secondaryPhone.trim(),
           secondaryPhoneHref: `tel:${form.secondaryPhone.replace(/\s+/g, '')}`,
+          whatsappPhone: form.whatsappPhone.trim() || form.primaryPhone.trim(),
           email: form.email.trim(),
           emailHref: `mailto:${form.email.trim()}`,
         },
@@ -148,7 +159,20 @@ export function AdminSettings() {
               />
             </div>
 
-            <div className="sm:col-span-2">
+            <div>
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+                Admin WhatsApp Number (Notifications)
+              </label>
+              <input
+                type="text"
+                value={form.whatsappPhone}
+                onChange={(e) => setForm({ ...form, whatsappPhone: e.target.value })}
+                placeholder="+91 91599 40109"
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 text-sm text-navy tabular-nums focus:border-teal focus:outline-none"
+              />
+            </div>
+
+            <div>
               <label className="block text-xs font-bold uppercase tracking-wider text-navy">
                 Official Email
               </label>
@@ -157,6 +181,30 @@ export function AdminSettings() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 text-sm text-navy focus:border-teal focus:outline-none"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+                English Slogan
+              </label>
+              <input
+                type="text"
+                value={form.tagline}
+                onChange={(e) => setForm({ ...form, tagline: e.target.value })}
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 text-sm text-navy focus:border-teal focus:outline-none"
+              />
+            </div>
+
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold uppercase tracking-wider text-navy">
+                Tamil Slogan
+              </label>
+              <input
+                type="text"
+                value={form.taglineTamil}
+                onChange={(e) => setForm({ ...form, taglineTamil: e.target.value })}
+                className="mt-1.5 w-full min-h-[44px] rounded-xl border border-border px-3.5 py-2 font-tamil text-sm text-navy focus:border-teal focus:outline-none"
               />
             </div>
 

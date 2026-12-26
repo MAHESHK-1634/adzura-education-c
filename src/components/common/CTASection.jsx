@@ -1,11 +1,11 @@
 import { ArrowRight, Mail, Phone, UserCheck } from 'lucide-react';
 import { Button } from './Button';
 import { Reveal } from './Reveal';
-import { COMPANY_INFO } from '../../data/company';
+import { useCompanyInfo } from '../../hooks/useCompanyInfo';
 
 export function CTASection({
   eyebrow = 'Personalised Guidance',
-  title = "Let's Find the Right Path for Your Future.",
+  title,
   description = 'Speak directly with Vijay, M.Sc., B.Ed. at Adzura Educational Service to clarify course choices, college comparisons, and admission steps.',
   primaryLabel = 'Book Counselling',
   primaryTo = '/book-counselling',
@@ -13,6 +13,9 @@ export function CTASection({
   secondaryTo = '/contact',
   bgClass = 'bg-surface',
 }) {
+  const companyInfo = useCompanyInfo();
+  const displayTitle = title || companyInfo.taglineTamil;
+  const displayEnglish = title ? null : companyInfo.tagline;
   return (
     <section className={`py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 ${bgClass} border-t border-border`}>
       <Reveal>
@@ -31,10 +34,19 @@ export function CTASection({
                 {eyebrow}
               </span>
             </div>
-            <h2 className="mt-3 text-2xl sm:text-3xl lg:text-4xl font-extrabold text-surface leading-tight">
-              {title}
+            <h2
+              className={`mt-3 text-xl sm:text-2xl lg:text-3xl font-extrabold text-surface ${
+                title ? 'leading-tight' : 'font-tamil leading-[1.35]'
+              }`}
+            >
+              {displayTitle}
             </h2>
-            <p className="mt-3.5 text-sm sm:text-base lg:text-lg text-footer-text leading-relaxed max-w-2xl">
+            {displayEnglish && (
+              <p className="mt-2.5 text-sm sm:text-base font-semibold text-[#FDE68A] leading-snug max-w-2xl">
+                {displayEnglish}
+              </p>
+            )}
+            <p className="mt-3 text-sm sm:text-base text-footer-text leading-relaxed max-w-2xl">
               {description}
             </p>
           </div>
@@ -61,32 +73,32 @@ export function CTASection({
           <span className="inline-flex max-w-full items-center gap-2 rounded-xl bg-surface/8 border border-surface/12 px-3 py-2">
             <UserCheck className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
             <span className="min-w-0">
-              Counsellor: <strong className="text-surface">{COMPANY_INFO.counsellor.displayName}</strong>
+              Counsellor: <strong className="text-surface">{companyInfo.counsellor.displayName}</strong>
             </span>
           </span>
 
           <a
-            href={COMPANY_INFO.contacts.primaryPhoneHref}
+            href={companyInfo.contacts.primaryPhoneHref}
             className="inline-flex max-w-full items-center gap-2 rounded-xl bg-surface/8 border border-surface/12 px-3 py-2 text-surface/90 hover:border-gold/50 hover:text-gold transition-colors"
           >
             <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-            <span>{COMPANY_INFO.contacts.primaryPhone}</span>
+            <span>{companyInfo.contacts.primaryPhone}</span>
           </a>
 
           <a
-            href={COMPANY_INFO.contacts.secondaryPhoneHref}
+            href={companyInfo.contacts.secondaryPhoneHref}
             className="inline-flex max-w-full items-center gap-2 rounded-xl bg-surface/8 border border-surface/12 px-3 py-2 text-surface/90 hover:border-gold/50 hover:text-gold transition-colors"
           >
             <Phone className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-            <span>{COMPANY_INFO.contacts.secondaryPhone}</span>
+            <span>{companyInfo.contacts.secondaryPhone}</span>
           </a>
 
           <a
-            href={COMPANY_INFO.contacts.emailHref}
+            href={companyInfo.contacts.emailHref}
             className="inline-flex max-w-full min-w-0 items-center gap-2 rounded-xl bg-surface/8 border border-surface/12 px-3 py-2 text-surface/90 hover:border-gold/50 hover:text-gold transition-colors break-all sm:break-normal"
           >
             <Mail className="h-4 w-4 text-gold shrink-0" aria-hidden="true" />
-            <span className="min-w-0">{COMPANY_INFO.contacts.email}</span>
+            <span className="min-w-0">{companyInfo.contacts.email}</span>
           </a>
         </div>
         </div>
